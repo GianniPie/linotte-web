@@ -918,8 +918,8 @@ function callOptions(state, player, strategy, focus = null) {
   for (const comboKey of Object.keys(CALL_INDEX)) {
     const option = { combo: comboKey, eligible: false, reason: "", score: 0, probability: 0 };
     options.push(option);
-    // Not possible to call carre if a carre is already realized this throw.
-    if (comboKey === "carre" && state.combinationsRealized[4] === 1) { option.reason = "a carré is already realized this throw"; continue; }
+    // Not possible to call carre if the dice kept already hold the carre (a carre on the dice that is not kept can still be rolled away).
+    if (comboKey === "carre" && keptValues.some((v) => v > 0 && keptValues.filter((w) => w === v).length >= 4)) { option.reason = "the dice kept already hold a carré"; continue; }
 
     // Calling the very combo already being chased is only ever useful when
     // its own two tiles are both taken — then the call is the ONLY way it

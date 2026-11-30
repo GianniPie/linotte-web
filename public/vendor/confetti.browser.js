@@ -311,19 +311,24 @@
     };
   }
 
-  function updateFetti(context, fetti) {
-    fetti.x += Math.cos(fetti.angle2D) * fetti.velocity + fetti.drift;
-    fetti.y += Math.sin(fetti.angle2D) * fetti.velocity + fetti.gravity;
-    fetti.wobble += fetti.wobbleSpeed;
-    fetti.velocity *= fetti.decay;
-    fetti.tiltAngle += 0.1;
+  // Linotte: `step` is the time since the last frame in units of a 60 fps frame (1 at 60 fps, 2 at 30, 0.5 at 120), so the
+  // confetti falls at the same speed on any refresh rate (the library moves a fixed amount per frame, which made it slow
+  // motion on a phone that eases its screen down). At step 1 every line below is the original one.
+  function updateFetti(context, fetti, step) {
+    step = step || 1;
+    fetti.x += Math.cos(fetti.angle2D) * fetti.velocity * step + fetti.drift * step;
+    fetti.y += Math.sin(fetti.angle2D) * fetti.velocity * step + fetti.gravity * step;
+    fetti.wobble += fetti.wobbleSpeed * step;
+    fetti.velocity *= step === 1 ? fetti.decay : Math.pow(fetti.decay, step);
+    fetti.tiltAngle += 0.1 * step;
     fetti.tiltSin = Math.sin(fetti.tiltAngle);
     fetti.tiltCos = Math.cos(fetti.tiltAngle);
     fetti.random = Math.random() + 2;
     fetti.wobbleX = fetti.x + ((10 * fetti.scalar) * Math.cos(fetti.wobble));
     fetti.wobbleY = fetti.y + ((10 * fetti.scalar) * Math.sin(fetti.wobble));
 
-    var progress = (fetti.tick++) / fetti.totalTicks;
+    var progress = fetti.tick / fetti.totalTicks;
+    fetti.tick += step;
 
     var x1 = fetti.x + (fetti.random * fetti.tiltCos);
     var y1 = fetti.y + (fetti.random * fetti.tiltSin);
@@ -372,6 +377,7 @@
 
   function animate(canvas, fettis, resizer, size, done) {
     var animatingFettis = fettis.slice();
+    var lastFrameAt = 0;
     var context = canvas.getContext('2d');
     var animationFrame;
     var destroy;
@@ -400,8 +406,12 @@
 
         context.clearRect(0, 0, size.width, size.height);
 
+        var nowAt = Date.now(); // Linotte: the time since the last frame, in 60 fps frames (a pause is capped)
+        var step = lastFrameAt ? Math.max(0.1, Math.min(4, (nowAt - lastFrameAt) / 16.667)) : 1;
+        lastFrameAt = nowAt;
+
         animatingFettis = animatingFettis.filter(function (fetti) {
-          return updateFetti(context, fetti);
+          return updateFetti(context, fetti, step);
         });
 
         if (animatingFettis.length) {

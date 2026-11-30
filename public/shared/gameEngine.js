@@ -72,16 +72,22 @@ export function canRoll(state) {
     return state.dice.rollsLeft > 0 && lockedCount(state) < 5;
 }
 
+// Four or more of the dice values, kept, are the same: a Carré (or a Yam) already made with the locked dice.
+export function carreLocked(values, locked) {
+    const kept = values.filter((v, i) => locked[i] && v > 0);
+    return kept.some((v) => kept.filter((w) => w === v).length >= 4);
+}
+
 // Why a call (index 3..7: full, carre, petite, suite, yam) can't be made now,
 // or null when it can: after the turn's first roll and before its last
 // (it can change before each roll, never while the dice roll); never with all
 // 5 dice locked (nothing left to roll); a Carré also with 4 dice locked (the
-// fifth die is the gamble), but not when a Carré is already on the dice.
+// fifth die is the gamble), but not when the locked dice already hold the Carré
+// (a Carré on the dice that is not kept can still be rolled away, so it can be called).
 export function callBlockedBy(state, index) {
     if (state.dice.rollsLeft === 3 || state.dice.rollsLeft <= 0) return "timing";
-    const n = lockedCount(state);
-    if (n >= 5) return "all_locked";
-    if (index === 4 && state.combinationsRealized[4] === 1) return "carre_made";
+    if (lockedCount(state) >= 5) return "all_locked";
+    if (index === 4 && carreLocked(state.dice.values, state.dice.locked)) return "carre_made";
     return null;
 }
 export const callAllowed = (state, index) => callBlockedBy(state, index) === null;

@@ -1125,7 +1125,7 @@ const lobby = new Lobby(io, store);
 
 //--------- 17. the rules of a roll and a call ---------
 {
-  const { updateGame, canRoll, callBlockedBy } = await import("../public/shared/gameEngine.js");
+  const { updateGame, canRoll, callBlockedBy, carreLocked } = await import("../public/shared/gameEngine.js");
   const { createInitialGameState } = await import("../public/shared/utils.js");
   const fresh = () => {
     const st = createInitialGameState();
@@ -1148,9 +1148,23 @@ const lobby = new Lobby(io, store);
   st = createInitialGameState();
   updateGame(st, { type: "ROLL_DICE", values: [3, 3, 3, 3, 6] });
   updateGame(st, { type: "STOP_ROLL" });
-  assert.equal(callBlockedBy(st, 4), "carre_made", "no Carré call when there is a Carré on the dice");
+  assert.equal(callBlockedBy(st, 4), null, "a Carré can be called with a Carré on the dice that is not kept");
+  updateGame(st, { type: "LOCK_DICE", locked: [true, true, true, false, false] });
+  assert.equal(callBlockedBy(st, 4), null, "...also with three of its dice locked");
+  updateGame(st, { type: "LOCK_DICE", locked: [true, true, true, false, true] });
+  assert.equal(callBlockedBy(st, 4), null, "...and with four locked that are not the Carré (3,3,3,6)");
   updateGame(st, { type: "LOCK_DICE", locked: [true, true, true, true, false] });
-  assert.equal(callBlockedBy(st, 4), "carre_made", "...also with four dice locked");
+  assert.equal(callBlockedBy(st, 4), "carre_made", "no Carré call when the locked dice hold the Carré (3,3,3,3)");
+  updateGame(st, { type: "LOCK_DICE", locked: [true, true, true, true, true] });
+  assert.equal(callBlockedBy(st, 4), "all_locked", "...and none with all five");
+  st = createInitialGameState();
+  updateGame(st, { type: "ROLL_DICE", values: [3, 3, 3, 3, 6] });
+  updateGame(st, { type: "STOP_ROLL" });
+  updateGame(st, { type: "LOCK_DICE", locked: [true, true, true, false, false] });
+  updateGame(st, { type: "SELEC_CALL", called: [null, null, null, 0, 1, 0, 0, 0] });
+  assert.equal(st.called[4], 1, "a Carré called over a Carré on the dice with three locked...");
+  updateGame(st, { type: "LOCK_DICE", locked: [true, true, true, true, false] });
+  assert.ok(!st.called[4], "...is dropped when the fourth die of the Carré is locked");
 
   st = fresh();
   updateGame(st, { type: "SELEC_CALL", called: [null, null, null, 0, 1, 0, 0, 0] });
@@ -1178,9 +1192,9 @@ const lobby = new Lobby(io, store);
   const act = (x) => room.handleAction(seat, x);
   assert.ok(act({ type: "ROLL_DICE" }).ok && act({ type: "STOP_ROLL" }).ok);
   assert.ok(act({ type: "LOCK_DICE", locked: [true, true, true, true, false] }).ok);
-  const carreOnDice = room.state.combinationsRealized[4] === 1; // (the roll is random)
+  const carreOnDice = carreLocked(room.state.dice.values, room.state.dice.locked); // (the roll is random)
   const carreCall = act({ type: "SELEC_CALL", called: [null, null, null, 0, 1, 0, 0, 0] });
-  if (carreOnDice) assert.equal(carreCall.reason, "cannot_call", "server: no Carré call when there is a Carré on the dice");
+  if (carreOnDice) assert.equal(carreCall.reason, "cannot_call", "server: no Carré call when the locked dice hold the Carré");
   else assert.ok(carreCall.ok, "server: a Carré can be called with 4 locked");
   assert.ok(act({ type: "SELEC_CALL", called: [null, null, null, 1, 0, 0, 0, 0] }).ok, "server: a Full is fine");
   assert.ok(act({ type: "LOCK_DICE", locked: [true, true, true, true, true] }).ok);

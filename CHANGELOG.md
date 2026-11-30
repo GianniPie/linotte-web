@@ -12,6 +12,13 @@ then turns it into a numbered, dated version and bumps the number everywhere.
 
 ## [Unreleased]
 
+## [2.35.19] - 2026-11-30
+
+### Fixed
+
+- **A Carré can be called over a Carré on the dice, unless the locked dice already hold it.** The rule was "never a Carré call with a Carré on the dice", even when it could still be rolled away. It is now blocked only when four of the locked dice are the same (a Carré kept: 3,3,3,3 locked), and with all five locked no call is possible, as before. With the Carré on the dice but not kept (three of its dice locked, or 3,3,3,6 locked) it can be called. A Carré called with three locked is dropped when its fourth die is locked. The same rule for the bot (`botAI.js`) and the server (they share the engine's `callBlockedBy`); tests updated in `server/smoke-test.js`. The rules page says it too ("A carré locked on the dice can't be called.", in all six languages).
+- **The sparks of a line and the confetti no longer slow down when the phone eases its screen down.** Both moved a fixed amount per frame, so at 30 fps instead of 60 they played in slow motion (and the sparks at 120 fps flew twice as fast). They now move by the time since the last frame (capped after a pause), so they keep the same speed on any refresh rate: at a low rate they only move in bigger jumps. Sparks in `shared/fairyTrail.js`, confetti in the vendored `vendor/confetti.browser.js` (marked "Linotte" where changed; at 60 fps every line is the original). Checked in the browser with the main thread loaded to about 38 fps: a confetti of 120 ticks lasts 2.0 s at 60 fps and 2.0 s at 38 fps, and the sparks reach the same spread.
+
 ## [2.35.18] - 2026-11-30
 
 ### Fixed

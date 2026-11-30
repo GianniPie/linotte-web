@@ -220,8 +220,11 @@ export function onFairyTrailsActive(cb) {
   activeListener = cb;
 }
 
+let lastTickAt = 0; // when the previous frame was drawn (0: the loop has just started)
+
 function startLoopIfNeeded() {
   if (rafId !== null) return;
+  lastTickAt = 0;
   rafId = requestAnimationFrame(tick);
   activeListener?.(true);
 }
@@ -307,6 +310,11 @@ function tick(now) {
     return true;
   });
 
+  // The sparks move by the TIME since the last frame, not by a step per frame: at 30 fps (a phone that eases its screen down, a
+  // busy graphics chip) they fly at the same speed as at 60 or 120, only in bigger jumps. A pause of the page (a long frame) is
+  // capped, so they do not leap. The speeds and gravities below are per 16 ms, as they were tuned.
+  const dt = lastTickAt ? Math.max(0, Math.min(50, now - lastTickAt)) : 16;
+  lastTickAt = now;
   ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
   // shadowBlur is a real cost per shape (the browser re-blurs on every
   // draw) -- with a few hundred particles on screen at once it was enough
@@ -317,10 +325,10 @@ function tick(now) {
   particles = particles.filter((p) => {
     const age = now - p.born;
     if (age > p.life) return false;
-    p.vy += p.gravity * 16;
-    p.x += p.vx * 16;
-    p.y += p.vy * 16;
-    if (p.rot !== undefined) p.rot += p.spin * 16;
+    p.vy += p.gravity * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    if (p.rot !== undefined) p.rot += p.spin * dt;
     const lifeT = age / p.life;
     const twinkle = p.twinkle ? 0.7 + 0.3 * Math.sin(age * 0.02 + p.twinkle) : 1;
     const alpha = Math.max(0, (1 - lifeT) * twinkle);

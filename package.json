@@ -1,6 +1,6 @@
 {
   "name": "linotte-web",
-  "version": "2.35.18",
+  "version": "2.35.19",
   "type": "module",
   "description": "Linotte web",
   "main": "index.js",

@@ -3727,7 +3727,7 @@ document.querySelectorAll(".result").forEach(el => {
         // The rules of a call live in the engine (callBlockedBy): after the
         // first roll, changeable before each roll (never mid-roll: see
         // rollBtnEnabled above), never with all 5 dice locked, a Carré not
-        // when a Carré is already on the dice.
+        // when the locked dice already hold it.
         if (gameState.called[targetId]) {
             gameState.called[targetId] = 0;
         } else {
@@ -3735,7 +3735,7 @@ document.querySelectorAll(".result").forEach(el => {
             if (why) {
                 const say = {
                     all_locked: t("Unlock at least one die to call."),
-                    carre_made: t("There is already a Carré on the dice."),
+                    carre_made: t("The Carré is already locked on the dice."),
                 }[why];
                 if (say) showToast(say);
                 return;
