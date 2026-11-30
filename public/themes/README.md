@@ -1,5 +1,7 @@
 # Themes
 
+> To **make** a theme, read `CREATING-A-THEME.md` too: the steps, the checks and the traps. This file is the rulebook.
+
 A theme is a **block**: a folder with everything of the theme inside it, that is listed and runs. Nothing outside it names it:
 the app does not know which themes there are, it reads the list. To bring a theme in (a download from the in-app market, say) is
 to drop its folder next to the others and add its name to `themes.json`; to take it out is the opposite. Nothing else is edited.
@@ -19,7 +21,7 @@ public/themes/
   registry.js          the themes with their code, loaded from the list (browser only)
   manifests.js         the themes as plain data, loaded from the list (the server reads it too: no DOM in there)
   <id>/                one folder per theme: classic (the main one, free), storm, spring, ice, coderain
-    manifest.js          plain data: id, prefix, styles, texts, and the options of each element (index, drawings, name, level that opens it)
+    manifest.js          plain data: id, prefix, styles, texts, and the options of each element (id, drawings, name, colour, level that opens it)
     index.js             the manifest plus the code of what moves, by the option it belongs to
     files.json           the list of the theme's files (written by `npm run themes:files`): the service worker keeps them for offline play
     lang/<code>.js       the theme's names in each language it has (`texts` in the manifest lists them)
@@ -40,14 +42,14 @@ theme is changed in `core/`; the fine tuning of one element is changed in that e
 ## The four elements
 
 Each element lives in its own folder, with its drawings, its CSS and (when it moves) its `index.js`. What the app asks of
-it is a small plain object; what the theme only says (file names, option indexes, the dice's corner) is in `manifest.js`.
+it is a small plain object; what the theme only says (file names, option ids, a piece's colour, the dice's corner) is in `manifest.js`.
 
 | element | folder | what the app asks of it |
 |---|---|---|
 | **background** | `background/` | `ink` (the text colour set, CSS `body.ink-<id>`), `layers` (the moving layers over the still picture, bottom to top, classes whose CSS is in `background.css`), `start(ctx)` (what is played now and then on it; `ctx.every(min, max, fn)`), `stop()`. The still picture is `background.svg`, its preview `preview.png` |
 | **board** | `board/` | `skin` (the board's name, CSS `body.board-<id>`), `mount(ctx)` (builds its layers over the tiles: `ctx.grid`, `ctx.layer()`, `ctx.every()`, `ctx.table()`), `unmount()`, `onPlace(row, col)` (a piece landed), `onRedraw()` (the board was drawn again). Its CSS is `board.css` |
 | **dice** | `dice/` | `sprite` (the picture of the faces), `preview`, `radius` (the corner, in % of the side), all in `manifest.js`; `dice.css` for what the dice change around them (the Ice shadow) |
-| **piece** | `piece/` | `file` (the drawing of a piece of the theme, in this folder), `fx` (what it does now and then: `layers`, `every` seconds, `play(layers)`). A theme may have several pieces (one option each in `manifest.js`, each with its own `fx`; Code Rain has three: its `piece/index.js` gives the list). Its CSS is `piece.css` |
+| **piece** | `piece/` | `file` (the drawing of a piece of the theme, in this folder; any name, it need not say the colour or a number), `color` (`"#rrggbb"`, the piece's colour, read by the server and the players' boxes), `fx` (what it does now and then: `layers`, `every` seconds, `play(layers)`). A theme may have several pieces (one option each in `manifest.js`, each with its own `fx`; Code Rain has three: its `piece/index.js` gives the list). Its CSS is `piece.css` |
 
 ## The ink
 
@@ -111,6 +113,24 @@ main theme's), so the day one changes nothing has to be remembered:
    The classes named after the theme's id (`ink-<id>`, `board-<id>`, `dice-<id>`) count as the theme's own. `test/check-themes.js` (part
    of `npm test`) reads every theme's CSS and code and fails, saying which of the two it is, on a name that breaks this.
 8. **Previews are 205 x 205 with a rounded corner of 14.4% (backgrounds) or the board's radius (boards).**
+9. **While a game is over, or while the sparks of a line play, everything that moves in a theme stands still.** From the moment a
+   game ends (`setGameOver` in `core/theme-core.js`, called by the game wherever it ends or starts one) until a new one starts or the
+   home opens over it, and for as long as the sparks of a line are on screen (`setGameEffects`, told by `shared/fairyTrail.js`), the
+   moving layers of the sky, the board and the pieces stop: what never ends (clouds drifting, rain falling) is paused where it is, and
+   what comes and goes (a bolt, a glint, a petal, a flipper) is brought to its end at once, so that nothing stays half way (a bolt
+   would hold the sky white). The timers start nothing (`ctx.every`, `motionAllowed`), and a layer a stray timer makes meanwhile is
+   treated the same as it appears. What is not a layer the theme made but is still moved by it (a board tile that slips) carries
+   `data-fx-live` while it moves, so that the rule reaches it; a delayed call that starts a movement on its own (`setTimeout`) asks
+   `motionAllowed()` from `core/theme-core.js` first. The sparks, the shake of the board and the
+   confetti of the end card are the game's own and are not touched: they have all of the phone's graphics. A theme does nothing for
+   this; `body.fx-held` is there for CSS that wants it.
+10. **Every piece fills its frame, so that they all look the same size.** A piece's files (its still drawing and its layers) share one
+   `viewBox`, and it is set so that the drawing touches the frame on its longer side and is centred in it, as the 45 classic pieces
+   do. The size of a piece is therefore its frame, not what it is drawn at: after drawing or changing a piece, render it, measure the
+   box that its pixels cover (alpha above a threshold) and set its `viewBox` to a square, centred on that box, of side box / 0.99
+   (`VB` in the theme's `piece/make-pieces.py`). Everything that is a place or a distance in a piece's animation (a `transform-origin`,
+   a walk of the cursor) is written in the drawing's own units in `index.js` and turned into % of the frame there (`where`, `pct`), so
+   that it follows the frame when the frame changes.
 
 ## The main theme is a theme like the others
 
@@ -118,14 +138,19 @@ main theme's), so the day one changes nothing has to be remembered:
 differences are in its manifest: it is `free: true`, it has several options for each element (the others, one for now), and
 some options say which level opens them (`unlock`) and which one a new player has (`default`). Everything the app and the
 server share (the names of the dice, the unlock levels, which look belongs to which theme, the files) is built from the
-manifests in `shared/assets.js` and `shared/level.js`: nothing is listed twice. An option is known by its `index`, the
-number saved in the player's options and sent to the server: never change it.
+manifests in `shared/assets.js` and `shared/level.js`: nothing is listed twice. An option is known by its `id`, a text
+`"<theme>:<name>"` (`storm:umbrella`, `coderain:rain`): it is unique, starts with the theme's id and is never changed. That is what
+the player's options (cookies, account) and the server keep and send. There is no number to write and no cap on the number of
+options. For its lists the code gives each option a number of its own, its handle (`option.index`), when the app starts: from 0, in
+the order of `themes.json` and then of the manifest. It is never saved or sent (`lookToWire` / `lookFromWire` in `themes/manifests.js`
+turn one into the id and back), so it may differ from one device to another and when a theme comes or goes. Nothing saved with the
+numbers of the old versions is read any more: it counts as no choice and the player has the free look.
 
 ## Adding a theme
 
 1. Make the folder `public/themes/<id>/` with the four elements (copy an existing theme) and its `manifest.js`: the `id` (the folder's
    name), a `prefix` of its own for its CSS names (rule 7), `styles` (its CSS files), `texts` (the languages it translates its names
-   into, with `lang/<code>.js`), and the options of each element, each with its `index`: a new number, after the last one in use.
+   into, with `lang/<code>.js`), and the options of each element, each with its `id` (`"<id>:<name>"`, unique), and, for a piece, its `color`. No number. `npm test` (`test/check-looks.js`) checks the ids.
 2. Write `npm run themes:files` (it makes the theme's `files.json`).
 3. Add the folder's name to `themes.json`.
 
@@ -148,6 +173,6 @@ Everything of a theme is in its folder (the first line of each folder is the one
 - `core/piece-fx.js`: the engine of the pieces' movements.
 - `core/core.css`: the global rules written in CSS (what hides, pauses and fades while the table turns, what turns and how).
 
-What reads the manifests (so that nothing names a theme): the lists of option indexes the server shares (`shared/assets.js`,
+What reads the manifests (so that nothing names a theme): the lists of options the server shares (`shared/assets.js`,
 `shared/level.js`), the options screen (`index.html` holds empty lists, `core/cards.js` fills them), the texts (`i18n.js` adds each
 theme's `lang/`), and the service worker (`sw.js` reads `themes.json` and each `files.json`).

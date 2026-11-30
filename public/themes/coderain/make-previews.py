@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draws the Code Rain theme's previews for the options: background/preview.png (205 x 205, rounded corner 14.4%),
-board/preview.png (205 x 205) and dice/preview.png (220 x 220), with the same glyphs as the sky (background/make-coderain.py), and the
+board/preview.png (205 x 205) and dice/preview.png (220 x 220, from dice/preview.svg: macOS only), with the same glyphs as the sky (background/make-coderain.py), and the
 digital snow of the board's glitch, board/glitch-noise.png (a 128 x 128 tile).
 Seeded, so the output is always the same.   Run:  python3 make-previews.py   (needs Pillow)"""
 import importlib.util, os, random
@@ -145,29 +145,50 @@ def board_preview():
     n, r = 205, 20
     img = vgrad(n * SS, n * SS, [(0, "#0b3a1a"), (1, "#020d06")]).convert("RGBA")
     d = ImageDraw.Draw(img)
-    pad, gap = 9 * SS, 4 * SS
+    pad, gap = 6 * SS, 0  # the tiles meet, inside the frame, as on the live board
     tile = (n * SS - 2 * pad - 2 * gap) // 3
     for i in range(3):
         for j in range(3):
             x, y = pad + i * (tile + gap), pad + j * (tile + gap)
             t = vgrad(tile, tile, [(0, "#07230f"), (.6, "#031009"), (1, "#020b06")])
             m = Image.new("L", (tile, tile), 0)
-            ImageDraw.Draw(m).rounded_rectangle([0, 0, tile - 1, tile - 1], 7 * SS, fill=255)
+            ImageDraw.Draw(m).rounded_rectangle([0, 0, tile - 1, tile - 1], 2 * SS, fill=255)
             img.paste(t, (x, y), m)
-            d.rounded_rectangle([x, y, x + tile - 1, y + tile - 1], 7 * SS, outline=(15, 106, 46), width=2 * SS)
-            img = over(img, lambda dd, x=x, y=y: dd.rounded_rectangle([x + 3 * SS, y + 3 * SS, x + tile - 4 * SS, y + tile - 4 * SS], 5 * SS, outline=(0, 255, 65, 40), width=SS))
+            d.rounded_rectangle([x, y, x + tile - 1, y + tile - 1], 2 * SS, outline=(15, 106, 46), width=round(1.5 * SS))
+            img = over(img, lambda dd, x=x, y=y: dd.rounded_rectangle([x + 2 * SS, y + 2 * SS, x + tile - 3 * SS, y + tile - 3 * SS], 2 * SS, outline=(0, 255, 65, 40), width=SS))
             d = ImageDraw.Draw(img)
-    code = Image.new("RGBA", img.size, (0, 0, 0, 0))  # one falling column of code, faint, over the tiles
-    rnd = random.Random(3)
-    for x, head in ((58, 7), (146, 4)):
-        for k in range(12):
-            gi = rnd.randrange(len(GLYPHS))
-            y = (head - k) * 17 - 4
-            if y < -17 or y > n:
-                continue
-            a = 1 if k == 0 else .95 if k == 1 else (.08 + .85 * (1 - k / 12) ** 1.35)
-            draw_glyph(code, gi, x, y, 1.45, hexrgb(mm.HEAD if k == 0 else mm.NEXT if k == 1 else mm.BODY), a * .6, 1.3)
-    img = Image.alpha_composite(img, code)
+    # the glitch that visits the board (board/index.js, board.css .cr-glitch): a veil of digital snow over everything, and a few bands of
+    # interference (green, magenta, cyan) with the tiles under each slipped a little to the side
+    snow = Image.open(os.path.join(HERE, "board", "glitch-noise.png")).convert("RGBA")
+    snow = snow.resize((snow.width * SS, snow.height * SS), Image.NEAREST)
+    def snow_over(w, h, alpha, ox=0, oy=0):
+        layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        for yy in range(-oy % snow.height - snow.height, h, snow.height):
+            for xx in range(-ox % snow.width - snow.width, w, snow.width):
+                layer.paste(snow, (xx, yy))
+        layer.putalpha(layer.getchannel("A").point(lambda v: round(v * alpha)))
+        return layer
+    W = n * SS
+    base = img.copy()  # (the frame is not touched by the glitch: put back after it)
+    bands = [(44, 16, 7, (0, 255, 65)), (98, 13, -6, (255, 0, 110)), (146, 11, 5, (0, 230, 255))]  # top, height, slip to the side (px), colour
+    for top, height, dx, col in bands:
+        y0, y1 = top * SS, (top + height) * SS
+        strip = img.crop((0, y0, W, y1))
+        img.paste(strip, (dx * SS, y0))
+        tint = Image.new("RGBA", (W, y1 - y0), col + (60,))
+        img.alpha_composite(tint, (0, y0))
+        img.alpha_composite(snow_over(W, y1 - y0, .95, ox=17 * SS * len(col) + top), (0, y0))
+        img = over(img, lambda dd, y0=y0, y1=y1: [dd.line([(0, y0), (W, y0)], fill=(150, 255, 180, 110), width=SS), dd.line([(0, y1), (W, y1)], fill=(150, 255, 180, 110), width=SS)])
+    img.alpha_composite(snow_over(W, W, .2))
+    around = Image.new("L", img.size, 255)
+    ImageDraw.Draw(around).rectangle([pad, pad, W - pad - 1, W - pad - 1], fill=0)
+    img.paste(base, (0, 0), around)
+    # a green sheen across, as the board's (board.css .grid::after)
+    band = Image.new("L", img.size, 0)
+    ImageDraw.Draw(band).polygon([(n * SS * .30, n * SS * 1.25), (n * SS * .62, n * SS * -.25), (n * SS * .80, n * SS * -.25), (n * SS * .48, n * SS * 1.25)], fill=26)
+    band = band.filter(ImageFilter.GaussianBlur(12 * SS))
+    sheen = Image.merge("RGBA", (Image.new("L", img.size, 0), Image.new("L", img.size, 255), Image.new("L", img.size, 65), band))
+    img = Image.alpha_composite(img, sheen)
     img = over(img, lambda dd: [dd.line([(0, y), (n * SS, y)], fill=(0, 255, 65, 16), width=SS) for y in range(0, n * SS, 4 * SS)])
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([SS, SS, n * SS - SS - 1, n * SS - SS - 1], r * SS, outline=(13, 107, 47), width=5 * SS)
@@ -176,29 +197,26 @@ def board_preview():
 
 
 def dice_preview():
-    n, r = 220, 38
-    img = Image.new("RGBA", (n * SS, n * SS), (0, 0, 0, 0))
-    rim = vgrad(n * SS, n * SS, [(0, "#8dffb0"), (.5, "#00d838"), (1, "#007a22")])
-    m = Image.new("L", img.size, 0)
-    ImageDraw.Draw(m).rounded_rectangle([0, 0, n * SS - 1, n * SS - 1], r * SS, fill=255)
-    img.paste(rim, (0, 0), m)
-    body = vgrad(n * SS, n * SS, [(0, "#10291a"), (.55, "#050f09"), (1, "#010503")])
-    m2 = Image.new("L", img.size, 0)
-    ImageDraw.Draw(m2).rounded_rectangle([6 * SS, 6 * SS, (n - 6) * SS - 1, (n - 6) * SS - 1], (r - 6) * SS, fill=255)
-    img.paste(body, (0, 0), m2)
-    def inner(dd):
-        dd.rounded_rectangle([14 * SS, 14 * SS, (n - 14) * SS, (n - 14) * SS], (r - 12) * SS, outline=(0, 255, 65, 42), width=2 * SS)
-        for y in range(14 * SS, (n - 14) * SS, 4 * SS):
-            dd.line([(16 * SS, y), ((n - 16) * SS, y)], fill=(0, 255, 65, 18), width=SS)
-    img = over(img, inner)
-    glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(glow).ellipse([(110 - 30) * SS, (110 - 30) * SS, (110 + 30) * SS, (110 + 30) * SS], fill=(0, 255, 65, 150))
-    img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(14 * SS)))
-    d = ImageDraw.Draw(img)
-    d.ellipse([(110 - 17) * SS, (110 - 17) * SS, (110 + 17) * SS, (110 + 17) * SS], fill=(0, 184, 46))
-    d.ellipse([(110 - 14) * SS, (110 - 14) * SS, (110 + 12) * SS, (110 + 12) * SS], fill=(93, 255, 139))
-    d.ellipse([(110 - 11) * SS, (110 - 12) * SS, (110 + 1) * SS, (110 - 1) * SS], fill=(240, 255, 244))
-    finish(img, n, 0, os.path.join(HERE, "dice", "preview.png"))
+    """The die with one, for the options: dice/preview.svg (made by dice/make-dice.py) drawn by macOS's own renderer (qlmanage, on a
+    white page and not at the size asked), cut out of the page by its edge and laid on a clear 220 x 220 picture like the other
+    dice previews (the die fills it but for 3 pixels on each side, as in the drawing)."""
+    import subprocess, tempfile
+    n = 220
+    svg = os.path.join(HERE, "dice", "preview.svg")
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["qlmanage", "-t", "-s", "880", "-o", tmp, svg], check=True, capture_output=True)
+        page = Image.open(os.path.join(tmp, "preview.svg.png")).convert("RGB")
+    # the die is everything that is not the white page: find its box
+    dark = page.point(lambda v: 255 if v < 245 else 0).convert("L")
+    box = dark.getbbox()
+    die = page.crop(box).resize((n - 6, n - 6), Image.LANCZOS).convert("RGBA")
+    mask = Image.new("L", die.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, die.width - 1, die.height - 1], 35, fill=255)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    img.paste(die, (3, 3), mask)
+    path = os.path.join(HERE, "dice", "preview.png")
+    img.save(path, optimize=True)
+    print("wrote", os.path.relpath(path, HERE))
 
 
 def noise_tile():

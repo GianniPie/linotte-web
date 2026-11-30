@@ -1,6 +1,6 @@
 // The Ice theme as plain data (the server reads it too: nothing here may touch the page). A theme has a list of options for
-// each of its four elements (one each, for now); every option has its `index`, the number saved in the player's options
-// and sent to the server (see themes/classic/manifest.js).
+// each of its four elements (one each, for now); every option has its `id` ("<theme>:<name>"), what is saved in the player's options
+// and sent to the server, never to be changed.
 export default {
   id: "ice",
   prefix: "ic", // the start of every CSS class and animation name this theme makes up (themes/README.md, rule 7)
@@ -8,15 +8,17 @@ export default {
   texts: ["it", "fr", "es", "pt", "zh"], // the languages it translates its names into: lang/<code>.js in its folder (read by i18n.js)
   name: "Ice",
   background: [
-    { index: 11, title: "Ice Glacier", src: "themes/ice/background/background.svg", preview: "themes/ice/background/preview.png", ink: "ice" },
+    { id: "ice:glacier", title: "Ice Glacier", src: "themes/ice/background/background.svg", preview: "themes/ice/background/preview.png", ink: "ice" },
   ],
   board: [
-    { index: 3, skin: "ice", name: "Ice", preview: "themes/ice/board/preview.png" },
+    { id: "ice:board", skin: "ice", name: "Ice", preview: "themes/ice/board/preview.png" },
   ],
   dice: [
-    { index: 10, name: "ICE", sprite: "themes/ice/dice/sprite.webp", preview: "themes/ice/dice/preview.webp", radius: 10.5 },
+    { id: "ice:dice", name: "ICE", sprite: "themes/ice/dice/sprite.webp", preview: "themes/ice/dice/preview.webp", radius: 10.5 },
   ],
   piece: [
-    { index: 47, file: "p048_1b1d26ff.svg" },
+    { id: "ice:penguin", file: "penguin.svg", color: "#1b1d26" },
+    { id: "ice:snowman", file: "snowman.svg", color: "#e4edf5" },
+    { id: "ice:bear", file: "bear.svg", color: "#9ec3e6" },
   ],
 };

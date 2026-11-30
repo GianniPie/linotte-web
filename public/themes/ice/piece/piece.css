@@ -6,3 +6,8 @@
 .ic-flip-r {
   transform-origin: 74% 51%;
 }
+
+/* the polar bear's closed eyes wait invisible until it blinks */
+.ic-bear-lids {
+  opacity: 0;
+}

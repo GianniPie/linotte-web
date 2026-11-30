@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The left ear of the polar bear (make-pieces.py): it twitches (index.js). It is behind the head. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="21.55 39.8 140.91 140.91">
+  <defs>
+    <radialGradient id="fur" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e8f0f7"/><stop offset="1" stop-color="#c3d6e8"/></radialGradient>
+    <radialGradient id="muzzle" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dde9f3"/></radialGradient>
+    <linearGradient id="scarf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58a8e8"/><stop offset="1" stop-color="#2f7cc4"/></linearGradient>
+  </defs>
+  <circle cx="46" cy="60" r="17" fill="url(#fur)" stroke="#3a5068" stroke-width="5"/><circle cx="47" cy="62" r="8" fill="#d4c3cc"/>
+</svg>

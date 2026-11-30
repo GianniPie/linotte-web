@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Code Rain theme piece: the red pill, seen from above, glossy, lying on the diagonal. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="9 9 166 166">
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="28.87 28.65 130.77 130.77">
   <defs>
     <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ff7a7a"/>

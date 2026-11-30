@@ -25,8 +25,17 @@
   "lang/pt.js",
   "lang/zh.js",
   "manifest.js",
+  "piece/egg-bottom.svg",
+  "piece/egg-cap.svg",
+  "piece/egg-chick.svg",
+  "piece/egg.svg",
   "piece/index.js",
+  "piece/ladybird.svg",
   "piece/ladybug-lids.svg",
-  "piece/p047_e63946ff.svg",
-  "piece/piece.css"
+  "piece/piece.css",
+  "piece/tulip-petal-c.svg",
+  "piece/tulip-petal-l.svg",
+  "piece/tulip-petal-r.svg",
+  "piece/tulip-stem.svg",
+  "piece/tulip.svg"
 ]

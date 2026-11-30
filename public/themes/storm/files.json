@@ -25,8 +25,19 @@
   "lang/pt.js",
   "lang/zh.js",
   "manifest.js",
+  "piece/boot-puddle.svg",
+  "piece/boot-ripple.svg",
+  "piece/boot-shoe.svg",
+  "piece/boot-splash.svg",
+  "piece/boot.svg",
   "piece/index.js",
-  "piece/p046_3d6df0ff.svg",
+  "piece/nimbus-bolt.svg",
+  "piece/nimbus-cloud.svg",
+  "piece/nimbus-drops.svg",
+  "piece/nimbus-glow.svg",
+  "piece/nimbus.svg",
+  "piece/piece.css",
   "piece/umbrella-canopy.svg",
-  "piece/umbrella-shine.svg"
+  "piece/umbrella-shine.svg",
+  "piece/umbrella.svg"
 ]

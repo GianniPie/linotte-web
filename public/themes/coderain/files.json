@@ -18,17 +18,17 @@
   "index.js",
   "manifest.js",
   "piece/index.js",
-  "piece/p049_e0242fff.svg",
-  "piece/p050_e0242fff.svg",
-  "piece/p051_7b8896ff.svg",
   "piece/piece.css",
   "piece/pill-glint.svg",
+  "piece/pill.svg",
   "piece/spoon-0.svg",
   "piece/spoon-1.svg",
   "piece/spoon-2.svg",
   "piece/spoon-3.svg",
+  "piece/spoon.svg",
   "piece/terminal-cover.svg",
   "piece/terminal-cursor.svg",
   "piece/terminal-still.svg",
-  "piece/terminal-type.svg"
+  "piece/terminal-type.svg",
+  "piece/terminal.svg"
 ]

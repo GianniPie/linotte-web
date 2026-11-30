@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The spoon, piece 2 of 4: the second piece of neck (make-pieces.py). The same drawing as the others, cut along its length, so index.js can bend the spoon about the hinges. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="9 9 166 166">
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="30.11 26.16 131.68 131.68">
   <defs>
     <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8fb"/><stop offset=".42" stop-color="#b9c3cd"/><stop offset="1" stop-color="#6b7683"/></linearGradient>
     <linearGradient id="dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#66717d"/><stop offset=".55" stop-color="#aab4be"/><stop offset="1" stop-color="#e6ecf1"/></linearGradient>

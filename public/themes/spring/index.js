@@ -3,13 +3,13 @@
 import manifest from "./manifest.js";
 import background from "./background/index.js";
 import board from "./board/index.js";
-import piece from "./piece/index.js";
+import pieces from "./piece/index.js";
 
 export default {
   ...manifest,
   code: {
     background: { [manifest.background[0].index]: background },
     board: { [manifest.board[0].skin]: board },
-    piece: { [manifest.piece[0].file]: { dir: "themes/spring/piece/", ...piece.fx } },
+    piece: Object.fromEntries(pieces.map((p) => [p.file, { dir: "themes/spring/piece/", ...p.fx }])),
   },
 };

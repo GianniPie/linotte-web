@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The head of the polar bear with its scarf (make-pieces.py). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="21.55 39.8 140.91 140.91">
+  <defs>
+    <radialGradient id="fur" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e8f0f7"/><stop offset="1" stop-color="#c3d6e8"/></radialGradient>
+    <radialGradient id="muzzle" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dde9f3"/></radialGradient>
+    <linearGradient id="scarf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58a8e8"/><stop offset="1" stop-color="#2f7cc4"/></linearGradient>
+  </defs>
+  <circle cx="92" cy="102" r="52" fill="url(#fur)" stroke="#3a5068" stroke-width="5"/>
+  <path d="M56 78 Q64 58 88 52" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="92" cy="118" rx="27" ry="21" fill="url(#muzzle)" stroke="#9fb3c6" stroke-width="3"/>
+  <path d="M80 106 Q92 98 104 106 Q102 117 92 120 Q82 117 80 106 Z" fill="#1c2430"/><ellipse cx="88" cy="105" rx="4.5" ry="2" fill="#fff" opacity=".6"/>
+  <path d="M92 120 V127 M92 127 Q84 135 76 129 M92 127 Q100 135 108 129" fill="none" stroke="#1c2430" stroke-width="3.5" stroke-linecap="round"/>
+  <g fill="#1c2430"><circle cx="72" cy="94" r="5.5"/><circle cx="112" cy="94" r="5.5"/></g><g fill="#fff"><circle cx="70.3" cy="92" r="2"/><circle cx="110.3" cy="92" r="2"/></g>
+  <g fill="#ff9fb4" opacity=".55"><ellipse cx="58" cy="114" rx="7" ry="4.5"/><ellipse cx="126" cy="114" rx="7" ry="4.5"/></g>
+  <path d="M42 146 Q92 168 142 146 L148 162 Q92 186 36 162 Z" fill="url(#scarf)" stroke="#1c4a78" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M62 158 L60 172 M82 164 L80 178 M102 164 L104 178 M122 158 L124 172" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>
+</svg>

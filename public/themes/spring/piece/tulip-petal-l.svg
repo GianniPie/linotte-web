@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The left petal of the tulip (make-pieces.py): it opens (index.js). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="16.74 30.74 152.53 152.53">
+  <defs>
+    <linearGradient id="pink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8db2"/><stop offset=".5" stop-color="#e8457a"/><stop offset="1" stop-color="#b02255"/></linearGradient>
+    <linearGradient id="pinkC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa6c4"/><stop offset=".55" stop-color="#ee5c8c"/><stop offset="1" stop-color="#c22d62"/></linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8bdc6c"/><stop offset="1" stop-color="#3a9a3a"/></linearGradient>
+  </defs>
+  <path d="M92 106 C58 108 46 74 58 44 C82 54 96 80 92 106 Z" fill="url(#pink)" stroke="#5a0f2e" stroke-width="5" stroke-linejoin="round"/>
+</svg>

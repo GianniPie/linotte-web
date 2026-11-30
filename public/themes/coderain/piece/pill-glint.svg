@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The glint that slides along the red pill now and then (the same frame as the piece, drawn on the pill's diagonal). -->
-<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="9 9 166 166">
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="28.87 28.65 130.77 130.77">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#fff" stop-opacity="0"/>

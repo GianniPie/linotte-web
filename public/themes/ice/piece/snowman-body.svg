@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The snowman without its right arm and the end of its scarf (make-pieces.py). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="17.76 14.76 148.48 148.48">
+  <defs>
+    <radialGradient id="snow" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eaf2f9"/><stop offset="1" stop-color="#c3d6e8"/></radialGradient>
+  </defs>
+  <g stroke="#6b4a2b" stroke-width="6" stroke-linecap="round" fill="none"><path d="M64 112 L28 96"/><path d="M42 103 L36 88"/><path d="M42 103 L32 110"/></g>
+  <g fill="url(#snow)" stroke="#3a5068" stroke-width="5"><circle cx="92" cy="118" r="42"/><circle cx="92" cy="66" r="27"/></g>
+  <path d="M66 112 Q60 132 70 148" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>
+  <g fill="#222"><circle cx="92" cy="106" r="4.5"/><circle cx="92" cy="122" r="4.5"/><circle cx="92" cy="138" r="4.5"/></g>
+  <ellipse cx="92" cy="45" rx="31" ry="7" fill="#222" stroke="#0d0d0d" stroke-width="3"/>
+  <rect x="73" y="17" width="38" height="29" rx="4" fill="#2b2b2b" stroke="#0d0d0d" stroke-width="3"/>
+  <rect x="73" y="35" width="38" height="8" fill="#d94a56"/>
+  <g fill="#1d1d1d"><circle cx="83" cy="62" r="3.8"/><circle cx="101" cy="62" r="3.8"/><circle cx="80" cy="76" r="2.2"/><circle cx="85" cy="79" r="2.2"/><circle cx="92" cy="80" r="2.2"/><circle cx="99" cy="79" r="2.2"/><circle cx="104" cy="76" r="2.2"/></g>
+  <path d="M91 66 L118 72 L91 75 Z" fill="#ff8a1f" stroke="#b35a00" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M66 88 Q92 102 118 88 L117 100 Q92 114 67 100 Z" fill="#e8434f" stroke="#6b1a22" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M78 96 L77 108 M92 99 L92 111 M106 96 L107 108" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+</svg>

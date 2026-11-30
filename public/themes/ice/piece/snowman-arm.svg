@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The right arm of the snowman (make-pieces.py): it waves (index.js). It is behind the body. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="17.76 14.76 148.48 148.48">
+  <defs>
+    <radialGradient id="snow" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eaf2f9"/><stop offset="1" stop-color="#c3d6e8"/></radialGradient>
+  </defs>
+  <g stroke="#6b4a2b" stroke-width="6" stroke-linecap="round" fill="none"><path d="M120 112 L156 78"/><path d="M142 94 L156 100"/><path d="M146 90 L150 74"/></g>
+</svg>

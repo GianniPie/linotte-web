@@ -23,10 +23,19 @@
   "lang/pt.js",
   "lang/zh.js",
   "manifest.js",
+  "piece/bear-ear-l.svg",
+  "piece/bear-ear-r.svg",
+  "piece/bear-head.svg",
+  "piece/bear-lids.svg",
+  "piece/bear.svg",
   "piece/index.js",
-  "piece/p048_1b1d26ff.svg",
   "piece/penguin-body.svg",
   "piece/penguin-flipper-l.svg",
   "piece/penguin-flipper-r.svg",
-  "piece/piece.css"
+  "piece/penguin.svg",
+  "piece/piece.css",
+  "piece/snowman-arm.svg",
+  "piece/snowman-body.svg",
+  "piece/snowman-scarf.svg",
+  "piece/snowman.svg"
 ]

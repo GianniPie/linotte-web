@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Three drops under the thundercloud (make-pieces.py): they fall (index.js). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="28.07 36.82 135.86 135.86">
+  <defs>
+    <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdd8ea"/><stop offset="1" stop-color="#7385a3"/></linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff27a"/><stop offset="1" stop-color="#ffb400"/></linearGradient>
+  </defs>
+  <path d="M50 131 C59 141 59 151 50 151 C41 151 41 141 50 131 Z" fill="#5fb4f0" stroke="#2b6aa8" stroke-width="3"/><path d="M146 125 C155 135 155 145 146 145 C137 145 137 135 146 125 Z" fill="#5fb4f0" stroke="#2b6aa8" stroke-width="3"/><path d="M124 153 C133 163 133 173 124 173 C115 173 115 163 124 153 Z" fill="#5fb4f0" stroke="#2b6aa8" stroke-width="3"/>
+</svg>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Storm theme piece: a colourful umbrella seen from above. Eight panels with a scalloped edge, shaded like a dome, with a glint. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="9 9 166 166">
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="15.22 15.22 153.55 153.55">
   <defs>
     <radialGradient id="dome" cx="92" cy="92" r="80" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#fff" stop-opacity=".28"/>

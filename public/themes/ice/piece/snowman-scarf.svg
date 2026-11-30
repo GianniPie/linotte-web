@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The end of the snowman's scarf (make-pieces.py): it sways (index.js). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="17.76 14.76 148.48 148.48">
+  <defs>
+    <radialGradient id="snow" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eaf2f9"/><stop offset="1" stop-color="#c3d6e8"/></radialGradient>
+  </defs>
+  <path d="M104 100 L118 98 L126 138 L108 142 Z" fill="#e8434f" stroke="#6b1a22" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M107 114 L121 112 M109 127 L124 124" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+  <path d="M108 142 L126 138 L128 150 L124 146 L120 152 L116 146 L110 152 Z" fill="#e8434f" stroke="#6b1a22" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

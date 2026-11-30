@@ -12,7 +12,7 @@
 import { randomUUID } from "node:crypto";
 import { updateGame, canRoll, callAllowed } from "../public/shared/gameEngine.js";
 import { createInitialGameState, rndNum } from "../public/shared/utils.js";
-import { pieceSrc, pieces } from "../public/shared/assets.js";
+import { pieceSrc, pieceColor, lookToWire } from "../public/shared/assets.js";
 import { assignPieces, isPlayPiece, isThemePiece } from "../public/shared/pieces.js";
 import { tableSeat, ownsBackground, themeOfLook, FREE_LOOKS, validMode } from "../public/shared/level.js";
 import { CHAT, chatAllowed, NUDGE, NUDGE_COOLDOWN_MS, NUDGE_MAX_PER_GAME, emoteWaitMs, EMOTE_WINDOW_MS } from "../public/shared/chat.js";
@@ -25,7 +25,7 @@ import { HumanBot } from "./humanBot.js";
 const COORD = /^[0-4][0-4]$/;
 const EMPTY_CALLED = () => [null, null, null, false, false, false, false, false];
 
-const pieceOf = (i) => ({ pieceImage: pieceSrc(i), color: "#" + pieces[i].split("_")[1].slice(0, 6) });
+const pieceOf = (i) => ({ pieceImage: pieceSrc(i), color: pieceColor(i) });
 
 let roomCounter = 0;
 
@@ -169,7 +169,8 @@ export class Room {
     const table = tableSeat(look(this.seats[1]), look(this.seats[2]));
     const owner = table ? this.seats[table] : null;
     // A theme's table brings its board and dice too (the piece stays each one's own).
-    state.tableLook = table ? { seat: table, background: look(owner).background, ...(owner.themed ? { themed: true, board: owner.board, dice: owner.dice } : {}) } : null;
+    // (said to the apps by the look's id: lookToWire in shared/assets.js)
+    state.tableLook = table ? { seat: table, background: lookToWire("background", look(owner).background), ...(owner.themed ? { themed: true, board: lookToWire("board", owner.board), dice: lookToWire("dice", owner.dice) } : {}) } : null;
     state.currentPlayer = Math.random() < 0.5 ? 1 : 2;
     this.state = state;
     this.starter = state.currentPlayer;

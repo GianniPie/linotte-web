@@ -5,12 +5,15 @@
 //  - Nothing moves while the page is in the background, while the home or the options cover the game, or while the
 //    table turns (FLIP, same table).
 //  - Between two movements nothing runs: a timer starts a short animation, and that is all.
+//  - While a game is over (its end card, the sparks, the shake and the confetti are what is on screen), and while the sparks of a line
+//    play, everything that moves in a theme stands still, in the place it was, and nothing new starts: the game's own effects
+//    have all the phone's graphics.
 
-const state = { reduced: false, covered: false, flipping: false };
+const state = { reduced: false, covered: false, flipping: false, held: false };
 const flag = (name, on) => document.body.classList.toggle(name, on);
 
 /** May something move right now? The sky is shown by the home and the options too, so being covered does not stop it. */
-export const motionAllowed = (sky = false) => !document.hidden && !state.reduced && !state.flipping && (sky || !state.covered);
+export const motionAllowed = (sky = false) => !document.hidden && !state.reduced && !state.flipping && !state.held && (sky || !state.covered);
 export const isReduced = () => state.reduced;
 export const isFlipping = () => state.flipping;
 
@@ -24,6 +27,75 @@ export function setReduced(on) {
 export function setCovered(on) {
     state.covered = Boolean(on);
     flag("game-covered", state.covered);
+    syncHold();
+}
+
+// ----- a game is over, or sparks are playing: everything that moves in a theme stands still -----
+// From the moment a game ends until a new one starts (or the home opens over it), and while the sparks of a line play, the themes' moving layers are paused where they
+// are, the timers do not start anything (motionAllowed), and what a stray timer starts meanwhile is paused as it appears. The sparks
+// of the last line, the shake of the board and the confetti of the end card are the game's own and are not touched.
+const THEME_MOTION = ".bg-fx, [data-fx], [data-fx-live], .pfx"; // (data-fx-live: an element that is not a layer of the theme's own, a board tile, says that it is moving)
+const frozen = new Set();
+let gameOver = false;
+let effects = false; // an effect of the game's own is playing (the sparks)
+let effectsTimer = 0, effectsSafety = 0;
+let watcher = null;
+
+// What never ends (clouds drifting, rain falling) is paused where it is. What comes and goes (a bolt, a glint, a petal, a flipper) is
+// brought to its end at once, as when the table turns: stopped half way, a bolt would hold the sky white.
+function freezeIn(root) {
+    if (!root.getAnimations) return;
+    for (const a of root.getAnimations({ subtree: true })) {
+        if (a.playState !== "running") continue;
+        if (a.effect?.getComputedTiming().iterations === Infinity) { a.pause(); frozen.add(a); }
+        else { try { a.finish(); } catch { /* an endless one */ } }
+    }
+}
+
+function syncHold() {
+    const want = (gameOver || effects) && !state.covered;
+    if (want === state.held) return;
+    state.held = want;
+    flag("fx-held", want);
+    if (want) {
+        document.querySelectorAll(THEME_MOTION).forEach(freezeIn);
+        watcher = new MutationObserver((records) => {
+            for (const record of records) for (const node of record.addedNodes) {
+                if (node.nodeType !== 1) continue;
+                if (node.closest?.(THEME_MOTION)) freezeIn(node);
+                else node.querySelectorAll?.(THEME_MOTION).forEach(freezeIn);
+            }
+        });
+        watcher.observe(document.body, { childList: true, subtree: true });
+    } else {
+        watcher?.disconnect();
+        watcher = null;
+        frozen.forEach((a) => { try { a.play(); } catch { /* gone with its element */ } });
+        frozen.clear();
+    }
+}
+
+/**
+ * An effect of the game's own that wants all of the graphics is on screen (true) or is done (false): the sparks of a line. The
+ * themes stand still meanwhile, as when a game is over. A short wait before letting go, so two effects one after the other do not
+ * freeze and thaw in between, and a limit in case the end is never told.
+ */
+export function setGameEffects(on) {
+    clearTimeout(effectsTimer);
+    if (on) {
+        effects = true;
+        clearTimeout(effectsSafety);
+        effectsSafety = setTimeout(() => { effects = false; syncHold(); }, 8000);
+        syncHold();
+    } else {
+        effectsTimer = setTimeout(() => { effects = false; clearTimeout(effectsSafety); syncHold(); }, 300);
+    }
+}
+
+/** A game ended (true) or a new one started (false). */
+export function setGameOver(on) {
+    gameOver = Boolean(on);
+    syncHold();
 }
 
 // While the table turns: the moving layers are hidden (CSS, core.css) and what is still moving is brought to its end.

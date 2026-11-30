@@ -3,6 +3,8 @@
 // under each band slip a little to the right or to the left with it (the signs and the pieces on them go along).
 // The bands are made once and only lit when it happens (each one a layer of its own, hidden, so nothing is made or dropped
 // while the game goes on); they sit over the tiles and under the pieces.
+import { motionAllowed } from "../../core/theme-core.js";
+
 let ctx = null;
 
 const BANDS = 6; // the first is the veil over the whole board, the others are the bands
@@ -18,16 +20,20 @@ function slipTiles(tiles, gridRect, top, height, shifts, d, delay) {
         const mid = ((r.top + r.height / 2 - gridRect.top) / gridRect.height) * 100;
         if (Math.abs(mid - centre) > ((r.height / gridRect.height) * 100) / 2) return; // the band is not over this row
         const at = (k) => `translateX(${shifts[k] * 0.7}%)`; // % of the tile's own width
-        tile.animate(hold([
+        // a tile is not a layer of ours: it says that it is moving (data-fx-live), so that the global rules reach it when a game is over
+        // or the sparks play (themes/core/theme-core.js)
+        tile.dataset.fxLive = "";
+        const slip = tile.animate(hold([
             { transform: at(0) }, { transform: at(1), offset: 0.1 }, { transform: at(2), offset: 0.3 }, { transform: at(0), offset: 0.45 },
             { transform: at(3), offset: 0.6 }, { transform: at(0), offset: 0.8 }, { transform: at(0) },
         ]), { duration: d, delay });
+        slip.onfinish = slip.oncancel = () => { delete tile.dataset.fxLive; };
     });
 }
 
 function glitchOnce() {
     const layer = document.querySelector(".cr-glitch");
-    if (!layer) return;
+    if (!layer || !motionAllowed()) return; // (the second burst of a pair comes from a timer of its own)
     const tiles = ctx.grid.querySelectorAll(".tile"), gridRect = ctx.grid.getBoundingClientRect();
     const dur = rnd(380, 760);
     layer.querySelectorAll("i").forEach((el, i) => {

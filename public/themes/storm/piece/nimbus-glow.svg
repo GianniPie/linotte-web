@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A white cloud-shaped light over the thundercloud (make-pieces.py): it comes on with the bolt (index.js). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="28.07 36.82 135.86 135.86">
+  <defs>
+    <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdd8ea"/><stop offset="1" stop-color="#7385a3"/></linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff27a"/><stop offset="1" stop-color="#ffb400"/></linearGradient>
+  </defs>
+  <g fill="#fff"><circle cx="58" cy="92" r="24"/><circle cx="86" cy="74" r="32"/><circle cx="122" cy="82" r="28"/><circle cx="76" cy="104" r="24"/><circle cx="110" cy="106" r="26"/><circle cx="138" cy="98" r="20"/><rect x="56" y="92" width="86" height="32" rx="16"/></g>
+</svg>

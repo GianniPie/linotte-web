@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Spring theme piece: a ladybird seen from above. Red shell with a centre line and black spots, black head with white eyes, antennae and legs. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="6 2 172 172">
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="7.85 5.13 168.31 168.31">
   <defs>
     <radialGradient id="shell" cx=".38" cy=".3" r=".85">
       <stop offset="0" stop-color="#ff6b6b"/>

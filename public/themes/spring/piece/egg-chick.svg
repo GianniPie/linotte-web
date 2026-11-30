@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The chick inside the egg (make-pieces.py): it is behind the shell until the cap lifts (index.js). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="13.72 18.72 156.57 156.57">
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#f6e7c4"/><stop offset="1" stop-color="#e2cb98"/></linearGradient>
+    <radialGradient id="down" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#fff08a"/><stop offset=".5" stop-color="#ffd23a"/><stop offset="1" stop-color="#e6a300"/></radialGradient>
+  </defs>
+  <g stroke="#7a5a00" stroke-width="4" stroke-linejoin="round">
+    <ellipse cx="58" cy="94" rx="9" ry="13" fill="#f5b800" transform="rotate(-18 58 94)"/><ellipse cx="126" cy="94" rx="9" ry="13" fill="#f5b800" transform="rotate(18 126 94)"/>
+    <circle cx="92" cy="88" r="32" fill="url(#down)"/></g>
+  <path d="M84 56 Q82 46 88 44 M92 56 Q94 44 100 46 M100 57 Q106 48 112 52" fill="none" stroke="#7a5a00" stroke-width="3.5" stroke-linecap="round"/>
+  <g fill="#1d1208"><circle cx="80" cy="84" r="5"/><circle cx="104" cy="84" r="5"/></g><g fill="#fff"><circle cx="78.5" cy="82" r="1.8"/><circle cx="102.5" cy="82" r="1.8"/></g>
+  <path d="M84 94 L100 94 L92 106 Z" fill="#ff8a1f" stroke="#b35a00" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="#ff7a6a" opacity=".5"><ellipse cx="68" cy="98" rx="6" ry="4"/><ellipse cx="116" cy="98" rx="6" ry="4"/></g>
+</svg>

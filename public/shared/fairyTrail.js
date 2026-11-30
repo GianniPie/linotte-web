@@ -213,9 +213,17 @@ function drawStar(cx, cy, outerR, innerR, rot) {
   ctx.fill();
 }
 
+// Who wants to know when the effect is on screen (the loop runs) and when it is not (the themes' moving layers stand still meanwhile,
+// themes/core/theme-core.js): `cb(true)` as the loop starts, `cb(false)` when nothing is left to draw.
+let activeListener = null;
+export function onFairyTrailsActive(cb) {
+  activeListener = cb;
+}
+
 function startLoopIfNeeded() {
   if (rafId !== null) return;
   rafId = requestAnimationFrame(tick);
+  activeListener?.(true);
 }
 
 // Pixel position of a head at travel-progress tt (0..1), following the
@@ -341,6 +349,7 @@ function tick(now) {
     rafId = requestAnimationFrame(tick);
   } else {
     rafId = null;
+    activeListener?.(false);
   }
 
   // Now safe: `heads` is the real, settled array, so a callback that

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The bolt of the thundercloud (make-pieces.py): it flashes (index.js). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="28.07 36.82 135.86 135.86">
+  <defs>
+    <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdd8ea"/><stop offset="1" stop-color="#7385a3"/></linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff27a"/><stop offset="1" stop-color="#ffb400"/></linearGradient>
+  </defs>
+  <path d="M104 112 L80 144 H94 L84 170 L118 130 H101 Z" fill="url(#bolt)" stroke="#1d2433" stroke-width="4" stroke-linejoin="round"/>
+</svg>

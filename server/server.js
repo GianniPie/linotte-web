@@ -21,7 +21,7 @@ import {
 } from "./friendships.js";
 import { levelOf, FREE_LOOKS } from "../public/shared/level.js";
 import { userIdFromToken, profileOf, profileById } from "./accounts.js";
-import { avatarOrDefault } from "../public/shared/assets.js";
+import { avatarOrDefault, lookFromWire } from "../public/shared/assets.js";
 import { createStore } from "./store.js";
 import { REPORT_REASONS, createReportBook, saveReport, notifyReport } from "./reports.js";
 import { createFeedbackBudget, parseScreenshot, buildReport, emailOf, sendFeedback, MAX_MESSAGE } from "./feedback.js";
@@ -344,10 +344,11 @@ io.on("connection", (socket) => {
     socket.data.devToken = typeof p.entitlement?.devToken === "string" ? p.entitlement.devToken : ""; // (before setAccount: it reads the points with it)
     await setAccount(socket, p.accessToken);
     socket.data.consentVersion = Number(p.consentVersion) || 0;
-    socket.data.piece = Number.isInteger(p.piece) ? p.piece : -1; // favorite piece, see shared/pieces.js
-    socket.data.background = Number.isInteger(p.background) ? p.background : FREE_LOOKS.background; // see tableSeat
-    socket.data.board = Number.isInteger(p.board) ? p.board : null; // a theme's board and dice come with its background
-    socket.data.dice = Number.isInteger(p.dice) ? p.dice : null;
+    // The looks arrive as an option's id (lookFromWire: shared/assets.js); here they are this server's own numbers.
+    socket.data.piece = lookFromWire("piece", p.piece) ?? -1; // favorite piece, see shared/pieces.js
+    socket.data.background = lookFromWire("background", p.background) ?? FREE_LOOKS.background; // see tableSeat
+    socket.data.board = lookFromWire("board", p.board); // a theme's board and dice come with its background
+    socket.data.dice = lookFromWire("dice", p.dice);
     socket.data.presence = p.presence === true; // an app that answers "are you there?" (Room#hereAck)
     await refreshAccess(socket);
     return {
@@ -377,14 +378,15 @@ io.on("connection", (socket) => {
 
   // The favorite piece changed in the options (used from the next game).
   on("piece", {}, (p) => {
-    socket.data.piece = Number.isInteger(p.piece) ? p.piece : -1;
+    socket.data.piece = lookFromWire("piece", p.piece) ?? -1;
     return { ok: true };
   });
   // ...and the background (the table, see tableSeat in shared/level.js).
   on("look", {}, (p) => {
-    if (Number.isInteger(p.background)) socket.data.background = p.background;
-    if (Number.isInteger(p.board)) socket.data.board = p.board;
-    if (Number.isInteger(p.dice)) socket.data.dice = p.dice;
+    const background = lookFromWire("background", p.background), board = lookFromWire("board", p.board), dice = lookFromWire("dice", p.dice);
+    if (background !== null) socket.data.background = background;
+    if (board !== null) socket.data.board = board;
+    if (dice !== null) socket.data.dice = dice;
     return { ok: true };
   });
 

@@ -1,10 +1,9 @@
 
 
 //----------- GAME STATE ---------------
-import { pieces, pieceSrc } from "./assets.js";
+import { pieceSrc, pieceColor } from "./assets.js";
 
-// the two pieces a game starts with (before anyone picks): the colour is the one in the piece's file name
-const pieceColor = (index) => "#" + pieces[index].split("_")[1].slice(0, 6);
+// the two pieces a game starts with (before anyone picks): classic pieces 10 and 11
 
 export function createInitialGameState() {
   return {

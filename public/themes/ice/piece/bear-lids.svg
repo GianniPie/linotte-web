@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The closed eyes of the polar bear (make-pieces.py): they come over the open ones when it blinks (index.js). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="21.55 39.8 140.91 140.91">
+  <defs>
+    <radialGradient id="fur" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e8f0f7"/><stop offset="1" stop-color="#c3d6e8"/></radialGradient>
+    <radialGradient id="muzzle" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dde9f3"/></radialGradient>
+    <linearGradient id="scarf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58a8e8"/><stop offset="1" stop-color="#2f7cc4"/></linearGradient>
+  </defs>
+  <g fill="#eaf1f8"><circle cx="72" cy="94" r="8.5"/><circle cx="112" cy="94" r="8.5"/></g>
+  <path d="M64 94 Q72 101 80 94 M104 94 Q112 101 120 94" fill="none" stroke="#1c2430" stroke-width="4" stroke-linecap="round"/>
+</svg>

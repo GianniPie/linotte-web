@@ -178,13 +178,13 @@ window.addEventListener('orientationchange', onViewportChange);
 
 //----------- GAME STATE ---------------
 import { createInitialGameState, urlOf, rndNum, idToCoo, matrixCheck, matrixFill, toBoolean, preload, idToIndex } from "./shared/utils.js";
-import { diceSrc, pieceSrc, dicePos, diceNames, diceRadius, bgSrc, bgTitle, boardSkins, boardSkinNames, pieces, avatarIds, avatarUrl, avatarOrDefault, backgroundCount } from "./shared/assets.js";
+import { diceSrc, pieceSrc, dicePos, diceNames, diceRadius, bgSrc, bgTitle, boardSkins, boardSkinNames, pieces, pieceColor, pieceOrder, lookToWire, lookFromWire, avatarIds, avatarUrl, avatarOrDefault, backgroundCount } from "./shared/assets.js";
 import { updateGame, canRoll, callBlockedBy } from "./shared/gameEngine.js";
 import { cannotWin } from "./shared/giveUp.js";
 import { chooseDiceToLock, shouldStopRolling, chooseBestMove, chooseCallToMake, explainPlacement, explainTarget, labCandidates, setSpeedWeights, setSpeedModels, labAim, labCall, labStop, labLock } from "./shared/botAI.js";
 import { labOn, labSend, labListen } from "./botlab-client.js";
 import GameController from './shared/gameController.js';
-import { playFairyTrail, cancelFairyTrails } from "./shared/fairyTrail.js";
+import { playFairyTrail, cancelFairyTrails, onFairyTrailsActive } from "./shared/fairyTrail.js";
 import { initCombinationDemos } from "./demo.js";
 import { CHAT, chatFor, chatImage, chatScale, NUDGE, NUDGE_COOLDOWN_MS, NUDGE_MAX_PER_GAME, emoteWaitMs } from "./shared/chat.js";
 import { TURN_FREEZE_CAP_MS } from "./shared/turn.js";
@@ -197,7 +197,7 @@ import { renderBanner, interstitial, rewarded } from "./ads.js";
 import { recentErrors } from "./diagnostics.js"; // the last errors of the page, for a problem report
 import "./a11y.js"; // roles, names, keyboard and states for the buttons that are not <button>s
 import { THEMES, themeById } from "./shared/themes.js";
-import { startFlip } from "./themes/core/theme-core.js";
+import { startFlip, setGameOver, setGameEffects } from "./themes/core/theme-core.js";
 import { buildOptionCards } from "./themes/core/cards.js";
 import { initThemeHost, showBackground as showThemeBackground, showBoard, remount, boardPlace, boardRedraw } from "./themes/core/theme-host.js";
 import { initMotion, setMotionPreference, motionPreference, outsideBlock, batteryIsLow, onOutsideBlockChange } from "./themes/core/motion.js";
@@ -206,6 +206,7 @@ import { watchPieces, resyncPieces } from "./themes/core/piece-fx.js";
 import { pushOffered, pushEnabled, pushUndecided, enablePush, disablePush, syncPush, forgetPushSync, listenForPushTaps } from "./push.js";
 import { OnlineClient, shareOrigin, hasConsent, saveConsent, inviteLink, pendingJoinCode, pendingFriendCode, setOnlineSession, wasInOnlineSession, fetchPro, lastKnownPro, lastKnownStar, lastKnownRole, lastKnownXp, lastKnownRecord, lastKnownToday, claimAdReward, fetchLeaderboard, fetchFriends, fetchPlayer, sendFeedback, getPlayerId } from "./online.js";
 import { levelOf, levelStart, badgeTier, rewardsAt, nextReward, LEVEL_UNLOCKS, FREE_LOOKS, unlockLevel, themeOfLook, THEME_LOOKS, AD_REWARDS_PER_DAY, ONLINE_WIN_POINTS, ONLINE_FINISHED_POINTS, BOT_WIN_POINTS, botWinPayout, DAILY_BONUS_POINTS, ABANDON_PENALTY, ABANDON_BASE, onlinePayout, validMode, MODE_NORMAL, MODE_RUTHLESS } from "./shared/level.js";
+onFairyTrailsActive(setGameEffects); // the themes stand still while the sparks of a line play (they have all the graphics)
 buildOptionCards(); // the dice, backgrounds and board skins of every theme: cards made from the manifests, before anything looks for them
 let gameState = createInitialGameState();
 gameState.players[1].name = t("YOU");
@@ -291,6 +292,7 @@ function resumeSavedGame() {
     gameInProgress = true;
     turnHandoverPending = false;
     isGameOver = false;
+    setGameOver(isGameOver); // what moves in the themes stands still while a game is over (themes/core/theme-core.js)
     endGameSequenceStarted = false; endSkipped = false;
     rollBtnEnabled = true;
     doneBtnEnabled = true;
@@ -390,7 +392,7 @@ function assignRandomPieces(state) {
     const [p1, p2] = pickPieceIndexes(favoritePiece(), -1);
     for (const [seat, i] of [[1, p1], [2, p2]]) {
         state.players[seat].pieceImage = pieceSrc(i);
-        state.players[seat].color = "#" + pieces[i].split("_")[1].slice(0, 6);
+        state.players[seat].color = pieceColor(i);
     }
 }
 
@@ -398,8 +400,8 @@ function assignRandomPieces(state) {
 // cookie: this runs before the options section is set up. Only Pro players
 // play with it; the choice is kept for if they become Pro again.
 function favoritePiece() {
-    const i = Number(getCookie("piece", -1));
-    if (!isPlayPiece(i)) return -1;
+    const i = lookFromWire("piece", getCookie("piece", -1)); // (an id: shared/assets.js)
+    if (i === null || !isPlayPiece(i)) return -1;
     // A theme's piece belongs to the theme (bought apart), not to Pro; any other favorite is Pro's.
     return isThemePiece(i) ? (ownsLook("piece", i) ? i : -1) : (lastKnownPro() ? i : -1);
 }
@@ -994,7 +996,7 @@ function ownsLook(kind, index) { const theme = themeOfLook(kind, index); return 
 // last seen on this phone.
 const startLevel = levelOf(lastKnownXp() ?? guestXp());
 const lookOrFree = (kind, saved) => (ownsLook(kind, saved) && startLevel >= unlockLevel(kind, saved) ? saved : FREE_LOOKS[kind]);
-let dieCookie = lookOrFree("dice", Number(getCookie("diceFaces", FREE_LOOKS.dice)));
+let dieCookie = lookOrFree("dice", lookFromWire("dice", getCookie("diceFaces", FREE_LOOKS.dice)) ?? FREE_LOOKS.dice);
 document.getElementById("do" + dieCookie).classList.add("selected"); //option section
 document.getElementById("dice-current").textContent = t(diceNames[dieCookie]);
 
@@ -1057,14 +1059,16 @@ let tableLookNow = null;
 const tableHeld = () => Boolean(tableLookNow) && controller.mode === "online" && gameInProgress && !isGameOver;
 // Sent to the server, which gives it to the opponent when this player's table is the one both play at.
 function sendLook() {
-    onlineClient?.setLook({ background: ownBackground(), board: ownBoard(), dice: ownDice() });
+    onlineClient?.setLook({ background: lookToWire("background", ownBackground()), board: lookToWire("board", ownBoard()), dice: lookToWire("dice", ownDice()) });
 }
 
 // Online, one table for both (see tableSeat in shared/level.js): a theme's looks (background, board, dice) beat
 // anything, then the background of whoever has more points (or bought theirs), or each their own. Said once, at the
 // start: a nudge to climb, or a little pride.
-function showTableLook(look, fresh) {
-    if (!look) { showOwnLooks(); return; }
+function showTableLook(wireLook, fresh) {
+    if (!wireLook) { showOwnLooks(); return; }
+    // (the server says the looks by their id: here they become this page's numbers)
+    const look = { ...wireLook, background: lookFromWire("background", wireLook.background) ?? FREE_LOOKS.background, board: lookFromWire("board", wireLook.board), dice: lookFromWire("dice", wireLook.dice) };
     if (look.themed) {
         tableLookNow = look;
         showBackground(look.background);
@@ -1088,7 +1092,7 @@ function showTableLook(look, fresh) {
         : t("{name} has more points: you play at their table.", { name: other?.name || t("Your opponent") }), 4000), 5200);
 }
 
-let selectedBg = lookOrFree("background", Number(getCookie("background", FREE_LOOKS.background)));
+let selectedBg = lookOrFree("background", lookFromWire("background", getCookie("background", FREE_LOOKS.background)) ?? FREE_LOOKS.background);
 document.getElementById("bg" + selectedBg).classList.add("selected"); //option section
 document.getElementById("bg-current").textContent = bgTitle(selectedBg);
 for (let i = 0; i < backgroundCount; i++) {
@@ -1726,6 +1730,7 @@ function newGameVsBot(strategy, startingPlayer = 1) {
     rollBtnEnabled = true;
     doneBtnEnabled = true;
     isGameOver = false;
+    setGameOver(isGameOver); // what moves in the themes stands still while a game is over (themes/core/theme-core.js)
     endGameSequenceStarted = false; endSkipped = false;
     document.getElementById("winner-overlay").style.display = "none";
 
@@ -1767,6 +1772,7 @@ function newGameOffline(startingPlayer = 1) {
     rollBtnEnabled = true;
     doneBtnEnabled = true;
     isGameOver = false;
+    setGameOver(isGameOver); // what moves in the themes stands still while a game is over (themes/core/theme-core.js)
     endGameSequenceStarted = false; endSkipped = false;
     document.getElementById("winner-overlay").style.display = "none";
 
@@ -1808,7 +1814,7 @@ dieOptions.forEach(dieOption => {
 
         var dieId = Number(dieOption.id.slice(2));
         document.getElementById("dice-current").textContent = t(diceNames[dieId]);
-        setCookie("diceFaces", dieId);
+        setCookie("diceFaces", lookToWire("dice", dieId));
         if (!tableHeld()) showDiceLook(dieId); // in an online game the table's dice stay until the next game
         sendLook();
         markThemeSelected();
@@ -1829,7 +1835,7 @@ bgOptions.forEach(bgOption => {
 
         if (!tableHeld()) showBackground(bgId); // in an online game the table's background stays until the next game
         rememberOwnBg(bgId);
-        setCookie("background", bgId);
+        setCookie("background", lookToWire("background", bgId));
         sendLook();
         markThemeSelected();
         centerLists(true);
@@ -1852,12 +1858,12 @@ function paintBoardSkin(index) {
     boardSkins.forEach((id, i) => document.body.classList.toggle("board-" + id, i === index));
     showBoard(boardSkins[index]); // (the board's own water, flowers, glints: themes/<id>/board)
 }
-showBoardSkin(ownsLook("board", Number(getCookie("boardSkin", 0))) ? Number(getCookie("boardSkin", 0)) || 0 : 0);
+showBoardSkin((() => { const saved = lookFromWire("board", getCookie("boardSkin", 0)) ?? 0; return ownsLook("board", saved) ? saved : 0; })());
 skinOptions.forEach((skinOption) => {
     skinOption.addEventListener("click", () => {
         const index = Number(skinOption.id.slice(2));
         showBoardSkin(index);
-        setCookie("boardSkin", index);
+        setCookie("boardSkin", lookToWire("board", index));
         sendLook();
         markThemeSelected();
     });
@@ -1891,7 +1897,7 @@ skinOptions.forEach((skinOption) => {
         });
     };
     add(-1, "resources/images/random-die.svg", t("Random piece"));
-    for (let i = FIRST_PLAY_PIECE; i < pieces.length; i++) add(i, pieceSrc(i), "Piece " + (i + 1));
+    for (const i of pieceOrder) if (isPlayPiece(i)) add(i, pieceSrc(i), "Piece " + (i + 1)); // in the order of the themes, not of the numbers
     showPieceChoice(favoritePiece());
 })();
 
@@ -1902,11 +1908,11 @@ function showPieceChoice(i) {
 
 function selectPiece(i) {
     const piece = isPlayPiece(i) ? i : -1;
-    setCookie("piece", piece);
+    setCookie("piece", lookToWire("piece", piece));
     // Without Pro the choice is kept but "random" is what's played and shown.
     showPieceChoice(favoritePiece());
     centerLists(true);
-    onlineClient?.setPiece(favoritePiece());
+    onlineClient?.setPiece(lookToWire("piece", favoritePiece()));
 }
 
 //----- language (options) -----
@@ -1973,6 +1979,29 @@ function centerLists(smooth = false) {
     });
 }
 
+
+// The carousels glide with the phone's own momentum (their CSS snap is `proximity`, not `mandatory`: that would cut a swipe short).
+// Where a swipe or a press on an arrow ends, the list settles with a short slide on the item nearest to its centre.
+function settleList(list) {
+    const box = list.getBoundingClientRect();
+    if (!box.width || list.scrollWidth <= list.clientWidth) return;
+    const mid = box.left + box.width / 2;
+    let off = Infinity;
+    for (const item of list.querySelectorAll(":scope > .car-item")) {
+        const r = item.getBoundingClientRect();
+        const d = r.left + r.width / 2 - mid;
+        if (Math.abs(d) < Math.abs(off)) off = d;
+    }
+    if (Math.abs(off) > 1.5) list.scrollBy({ left: off, behavior: "smooth" });
+}
+document.querySelectorAll(".car-list").forEach(list => {
+    if ("onscrollend" in window) { list.addEventListener("scrollend", () => settleList(list)); return; }
+    // (no scrollend here: wait until the finger is up and the list has been still for a moment)
+    let touching = false, timer = 0;
+    list.addEventListener("touchstart", () => { touching = true; clearTimeout(timer); }, { passive: true });
+    list.addEventListener("touchend", () => { touching = false; clearTimeout(timer); timer = setTimeout(() => settleList(list), 180); }, { passive: true });
+    list.addEventListener("scroll", () => { if (touching) return; clearTimeout(timer); timer = setTimeout(() => settleList(list), 180); }, { passive: true });
+});
 
 //Buttons carousels handler
 document.querySelectorAll('.car-button').forEach(btn => {
@@ -2113,6 +2142,7 @@ function checkGameOver() {
     rollBtnEnabled = false;
     doneBtnEnabled = false;
     isGameOver = true;
+    setGameOver(isGameOver); // what moves in the themes stands still while a game is over (themes/core/theme-core.js)
     chatSync();
 
     // The game is over: dice, results/calls and ROLL no longer do
@@ -4462,10 +4492,10 @@ const onlineClient = new OnlineClient({
         showRematchState(left ? "left" : "declined");
         if (left) showToast(t("Your opponent has left."));
     },
-    getPiece: () => favoritePiece(),
-    getBackground: () => ownBackground(),
-    getBoard: () => ownBoard(),
-    getDice: () => ownDice(),
+    getPiece: () => lookToWire("piece", favoritePiece()),
+    getBackground: () => lookToWire("background", ownBackground()),
+    getBoard: () => lookToWire("board", ownBoard()),
+    getDice: () => lookToWire("dice", ownDice()),
     onRoomExpired: () => {
         currentRoomCode = null;
         refreshRoomCard();
@@ -5081,9 +5111,11 @@ function showHomeProfile() {
     showAvatarPhoto(document.querySelector("#home-profile .home-avatar"), user ? avatarUrl(avatarOrDefault(profile?.avatar, user.id)) : "");
 }
 
-// The options that follow the account, as this page's option numbers.
+// The options that follow the account: the looks by their id (shared/assets.js).
 function currentPrefs() {
-    return { dice: Number(getCookie("diceFaces", 3)), background: Number(getCookie("background", 4)), board: Number(getCookie("tidyness", 2)), piece: favoritePiece() };
+    // (the looks as they are saved: ids, shared/assets.js; a cookie that is no id of ours, an old number, counts as the free look)
+    const saved = (name, kind, free) => { const id = lookToWire(kind, lookFromWire(kind, getCookie(name, "")) ?? free); return id; };
+    return { dice: saved("diceFaces", "dice", FREE_LOOKS.dice), background: saved("background", "background", FREE_LOOKS.background), board: Number(getCookie("tidyness", 2)), piece: lookToWire("piece", favoritePiece()) };
 }
 
 // A look the account chose that is still locked here (its level not known
@@ -5102,10 +5134,11 @@ function applyPrefs(prefs) {
         if (el.classList.contains("is-level-locked")) { pendingLooks[id.slice(0, 2)] = id; return; }
         el.click();
     };
-    if (Number.isInteger(prefs.dice)) pick("do" + prefs.dice);
-    if (Number.isInteger(prefs.background)) pick("bg" + prefs.background);
+    const dice = lookFromWire("dice", prefs.dice), background = lookFromWire("background", prefs.background), favorite = lookFromWire("piece", prefs.piece);
+    if (dice !== null) pick("do" + dice);
+    if (background !== null) pick("bg" + background);
     if (Number.isInteger(prefs.board)) pick("bo" + prefs.board);
-    if (Number.isInteger(prefs.piece) && prefs.piece !== favoritePiece()) selectPiece(prefs.piece);
+    if (favorite !== null && favorite !== favoritePiece()) selectPiece(favorite);
 }
 
 async function syncProfile(userId) {
@@ -7183,6 +7216,7 @@ function giveUpVsBot() {
     clearSavedGame();
     forcedWinner = 2;
     isGameOver = true;
+    setGameOver(isGameOver); // what moves in the themes stands still while a game is over (themes/core/theme-core.js)
     endGameSequenceStarted = true; // no celebration of the end
     endCardFor = gameState;
     chatSync();
@@ -7298,6 +7332,7 @@ async function beginOnlineGame(snap) {
     clearTimeout(rollGiveUp);
     document.getElementById("clock-wrap").classList.remove("paused");
     isGameOver = false;
+    setGameOver(isGameOver); // what moves in the themes stands still while a game is over (themes/core/theme-core.js)
     endGameSequenceStarted = false; endSkipped = false;
     clearInterval(rollAnimationID);
     clearInterval(stopRollID);
@@ -7526,6 +7561,7 @@ function onRemoteGameOver({ winner, reason }) {
     turnHandoverPending = false;
     forcedWinner = winner;
     isGameOver = true;
+    setGameOver(isGameOver); // what moves in the themes stands still while a game is over (themes/core/theme-core.js)
     chatSync();
     rollBtnEnabled = false;
     doneBtnEnabled = false;

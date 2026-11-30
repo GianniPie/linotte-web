@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Storm theme piece: a yellow rain boot standing in a puddle (the still drawing; the game draws it in layers, boot-*.svg, see index.js). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="13.97 18.72 156.06 156.06">
+  <defs>
+    <linearGradient id="yellow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe45c"/><stop offset=".55" stop-color="#f6c218"/><stop offset="1" stop-color="#d99a00"/></linearGradient>
+    <radialGradient id="water" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#a9dcfa"/><stop offset="1" stop-color="#5aa6dc"/></radialGradient>
+  </defs>
+  <g transform="translate(-20 0)">
+    <ellipse cx="112" cy="162" rx="58" ry="12" fill="#3b7fb8"/>
+    <ellipse cx="112" cy="160" rx="56" ry="11" fill="url(#water)" stroke="#3b7fb8" stroke-width="3"/>
+    <path d="M72 158 Q90 154 104 156" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>
+    <path d="M64 22 H112 V92 Q112 100 122 104 L150 112 Q168 120 166 138 Q164 152 148 152 H74 Q60 152 60 138 Z" fill="url(#yellow)" stroke="#5a3d00" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="62" y="22" width="52" height="14" rx="3" fill="#e6a800" stroke="#5a3d00" stroke-width="4"/>
+    <path d="M74 46 V98" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/>
+    <rect x="58" y="140" width="110" height="14" rx="7" fill="#333" stroke="#1a1a1a" stroke-width="3"/>
+    <path d="M64 70 H112" stroke="#5a3d00" stroke-opacity=".5" stroke-width="3"/>
+  </g>
+</svg>

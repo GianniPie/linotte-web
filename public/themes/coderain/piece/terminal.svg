@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Code Rain piece: the terminal, a Windows XP style window (blue title bar, pale frame, three little buttons), over a black screen with the prompt >_ (the still drawing; the game draws it with the layers terminal-*.svg, see index.js). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="31.87 27.45 123.1 123.1">
+  <defs>
+    <linearGradient id="xp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f9bf8"/><stop offset=".14" stop-color="#0a5be0"/><stop offset=".8" stop-color="#0045cc"/><stop offset="1" stop-color="#0a3bb0"/></linearGradient>
+  </defs>
+  <g transform="translate(92 92) scale(1.26)">
+    <rect x="-43" y="-43" width="92" height="89" rx="6" fill="#000" opacity=".38"/>
+    <rect x="-46" y="-50" width="92" height="89" rx="6" fill="#ece9d8" stroke="#2b3b7a" stroke-opacity=".75" stroke-width="1.5"/>
+    <path d="M-46 -34V-44A6 6 0 0 1 -40 -50H40A6 6 0 0 1 46 -44V-34Z" fill="url(#xp)"/>
+    <rect x="-41" y="-34" width="82" height="68" rx="2" fill="#05140a" stroke="#7a7468" stroke-opacity=".9" stroke-width="1.5"/>
+    <g stroke="#fff" stroke-opacity=".95" stroke-width="2.1" stroke-linecap="round"><path d="M-41 -42.5h10M-28 -42.5h7"/></g>
+    <g fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="square"><path d="M11.5 -39.5h5"/><rect x="23.5" y="-45" width="6" height="6"/><path d="M36.5 -45l5 5M41.5 -45l-5 5"/></g>
+    <g stroke="#3dff7c" stroke-width="4" stroke-linecap="round" opacity=".5"><path d="M-34 -24h26M-2 -24h10M-34 -13h12"/></g>
+    <path d="M-31 -4l14 12l-14 12" fill="none" stroke="#3dff7c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-6 24.5h12" stroke="#3dff7c" stroke-width="6.5" stroke-linecap="round"/>
+  </g>
+</svg>

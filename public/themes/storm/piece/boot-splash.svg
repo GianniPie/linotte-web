@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Drops of the puddle (make-pieces.py): they fly up when the boot lands (index.js). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="13.97 18.72 156.06 156.06">
+  <defs>
+    <linearGradient id="yellow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe45c"/><stop offset=".55" stop-color="#f6c218"/><stop offset="1" stop-color="#d99a00"/></linearGradient>
+    <radialGradient id="water" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#a9dcfa"/><stop offset="1" stop-color="#5aa6dc"/></radialGradient>
+  </defs>
+  <g transform="translate(-20 0)">
+    <circle cx="86" cy="150" r="5" fill="#cfeaff" stroke="#3b7fb8" stroke-width="2"/><circle cx="140" cy="148" r="5" fill="#cfeaff" stroke="#3b7fb8" stroke-width="2"/><circle cx="112" cy="142" r="4" fill="#cfeaff" stroke="#3b7fb8" stroke-width="2"/><circle cx="158" cy="154" r="4" fill="#cfeaff" stroke="#3b7fb8" stroke-width="2"/>
+  </g>
+</svg>

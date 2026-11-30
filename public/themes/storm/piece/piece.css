@@ -1,0 +1,7 @@
+/* What the layers of the Storm pieces wait as until index.js plays them. */
+.st-nimbus-glow,
+.st-nimbus-drops,
+.st-boot-ripple,
+.st-boot-splash {
+  opacity: 0;
+}

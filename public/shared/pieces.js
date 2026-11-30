@@ -10,7 +10,7 @@
 // at least ~27 valid partners. When two favorites clash, player 1's wins and
 // player 2 gets a random piece that stands apart from it.
 
-import { pieces, themePieces } from "./assets.js";
+import { pieces, themePieces, pieceColor } from "./assets.js";
 
 // The first 8 pieces are plain colours, kept for profile pictures only.
 export const FIRST_PLAY_PIECE = 8;
@@ -20,7 +20,7 @@ export const isPlayPiece = (i) => Number.isInteger(i) && i >= FIRST_PLAY_PIECE &
 export const isThemePiece = (i) => i in themePieces;
 
 const MIN_COLOR_DISTANCE = 120;
-const hexOf = (i) => pieces[i].split("_")[1].slice(0, 6);
+const hexOf = (i) => pieceColor(i).slice(1);
 
 export function colorDistance(hexA, hexB) {
   const [r1, g1, b1] = [0, 2, 4].map((k) => parseInt(hexA.slice(k, k + 2), 16));

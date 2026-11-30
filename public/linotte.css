@@ -2461,7 +2461,10 @@ section {
   margin: auto;
   list-style: none;
   overflow-x: scroll;
-  scroll-snap-type: x mandatory;
+  /* `proximity`, not `mandatory`: a mandatory snap cuts a swipe short and carries it to a snap point at once, with no glide. With
+     `proximity` the swipe runs on with the phone's own momentum; where it stops, the list settles on the nearest item (linotte.js,
+     settleLists). */
+  scroll-snap-type: x proximity;
   scrollbar-width: none;
 }
 

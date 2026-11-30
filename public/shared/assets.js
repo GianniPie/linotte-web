@@ -1,12 +1,15 @@
 // What the game has to choose from (dice, backgrounds, boards, pieces) is not listed here: it is read from the themes' manifests
-// (public/themes/<id>/manifest.js), the main theme's and the others'. An option is known by its `index`, the number saved
-// in the player's options and sent to the server. See public/themes/README.md.
+// (public/themes/<id>/manifest.js), the main theme's and the others'. An option is known by its `id`, which is saved
+// in the player's options and sent to the server; its `index` is only this page's number for it. See public/themes/README.md.
 import { ALL_THEMES, optionsOf } from "../themes/manifests.js";
 
 const DICE = optionsOf("dice");
 const BACKGROUNDS = optionsOf("background");
 const BOARDS = optionsOf("board");
 const PIECES = optionsOf("piece");
+
+// What is saved and sent for an option (its id) and back (themes/manifests.js).
+export { lookToWire, lookFromWire } from "../themes/manifests.js";
 
 // ----- dice -----
 export const diceNames = DICE.map((d) => d.name);
@@ -39,6 +42,11 @@ export const boardSkinNames = BOARDS.map((b) => b.name);
 
 // ----- pieces -----
 export const pieces = PIECES.map((p) => p.file);
+// The pieces in the order the menu shows them: the themes in the order of themes.json (the main one first), each theme's pieces in the
+// order of its manifest. The number of a piece says which it is (it is saved and sent to the server); where it stands is this.
+export const pieceOrder = ALL_THEMES.flatMap((theme) => theme.piece.map((p) => p.index));
+// A piece's colour (it tells two players' pieces apart): `color` in its manifest, "#rrggbb".
+export const pieceColor = (index) => PIECES[index].color;
 // A piece's picture: its theme's folder (public/themes/<id>/piece).
 export const pieceSrc = (index) => `/themes/${PIECES[index].theme}/piece/${PIECES[index].file}`;
 // Pieces that come with a theme, not for everyone: piece index -> theme id. They are no profile picture and never
