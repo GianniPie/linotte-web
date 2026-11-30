@@ -53,7 +53,7 @@ body.board-storm .tile::before {
 
 /* The water that slides down the storm board now and then: drawn by startBoardRain (linotte.js) on a layer of its own over the
    tiles and under the pieces; it turns with the symbols when the table is turned (FLIP). */
-.board-rain {
+.st-board-rain {
   position: absolute;
   inset: 0;
   z-index: 1; /* over the tiles (a lit one too), under the pieces (2) and the lit ring (3) */
@@ -63,14 +63,14 @@ body.board-storm .tile::before {
   transition: rotate .6s ease;
 }
 
-body.table-flipped .board-rain {
+body.table-flipped .st-board-rain {
   rotate: 180deg;
 }
 
 /* (the storm drops stay as they are when the table turns: water on glass reads the same either way up) */
 
 /* The drops on the storm board (syncBoardDrops in linotte.js): still, until a piece lands on their tile. */
-.board-drops {
+.st-board-drops {
   position: absolute;
   inset: 0;
   z-index: 1; /* over the tiles (a lit one too), under the pieces (2) and the lit ring (3) */
@@ -79,13 +79,13 @@ body.table-flipped .board-rain {
   border-radius: inherit;
 }
 
-.board-drops .sdrop {
+.st-board-drops .st-sdrop {
   position: absolute;
   aspect-ratio: 1;
   background: url("drop.svg") center / 100% 100% no-repeat;
 }
 
-.board-drops .dtrail {
+.st-board-drops .st-dtrail {
   position: absolute;
   width: .75%;
   border-radius: 99px;
@@ -94,7 +94,7 @@ body.table-flipped .board-rain {
   opacity: 0;
 }
 
-.board-rain .rdrop {
+.st-board-rain .st-rdrop {
   position: absolute;
   width: 4.2%;
   aspect-ratio: 1;
@@ -102,7 +102,7 @@ body.table-flipped .board-rain {
   opacity: 0;
 }
 
-.board-rain .rtrail {
+.st-board-rain .st-rtrail {
   position: absolute;
   width: .75%;
   border-radius: 99px;

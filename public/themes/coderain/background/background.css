@@ -1,0 +1,73 @@
+/* Under a moving sky the blur would be worked out again at every frame, for nothing (a sky is dark and soft already). */
+body.ink-coderain .result {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The Code Rain sky is nearly black: light green texts straight on it, a deep green ink on the panels (the white sheets keep their
+   dark text), the combinations in boxes of dark glass with green signs. Every theme declares the whole set of its ink
+   (themes/README.md, "The ink"), even what it keeps as the default. */
+body.ink-coderain {
+  --ink: #0d2b17;
+  --ink-bg: #d4ffe0;
+  --ink-bg-soft: rgba(190, 255, 210, .72);
+  --ink-bg-shadow: 0 0 .5em rgba(0, 255, 65, .55);
+  --zone-bg: rgba(0, 24, 8, .66);
+  --zone-border: rgba(0, 255, 65, .62);
+  --result-on: #00c93a;
+  --result-icon: #3dff7c;
+  --result-icon-on: #021a08;
+  --call-on-border: #d4ffe0;
+  /* the profile pill on the home: pale and mostly solid, so the falling code does not show through its text */
+  --pill-bg: rgba(226, 255, 236, .84);
+  /* the "Guest" pastille on a player's box: half-clear pale glass with a dark text, so it stays the quiet kind (not the solid white of a
+     level) and reads over the glow and the code */
+  --guest-bg: rgba(226, 255, 236, .5);
+  --guest-ink: rgba(13, 43, 23, .95);
+  --guest-line: rgba(13, 43, 23, .45);
+}
+
+/* The falling code: three tiles of it, each a screen tall and drawn once (rain-*.svg, made by make-coderain.py), in a layer two
+   screens tall that slides down by one tile and starts again, one row of glyphs at a step (steps(rows)). The far one is
+   small, dim and slow, the near one big, bright and quick. Only transform moves, so it is the GPU's; every layer is a layer
+   of its own all the time (will-change, themes/README.md rule 6). */
+.cr-rain {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 200%;
+  background-repeat: repeat;
+  background-size: auto 50%;
+  will-change: transform;
+}
+
+.cr-rain-far { background-image: url("rain-far.svg"); opacity: .4; animation: cr-rain-move 13s steps(60) infinite; }
+.cr-rain-mid { background-image: url("rain-mid.svg"); background-position: 31% 0; opacity: .62; animation: cr-rain-move 5.5s steps(45) infinite; }
+.cr-rain-near { background-image: url("rain-near.svg"); background-position: 67% 0; animation: cr-rain-move 3s steps(36) infinite; }
+
+@keyframes cr-rain-move {
+  from { transform: translate3d(0, -50%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+/* the green light at the top, as in a frame of the film (colours sampled from a reference picture): a haze of rgb 21 86 20 at the edges
+   with the glow centred on the top edge (brightest at the middle of it), fading slowly down into the black. It is behind the rain (the
+   code reads brighter than the haze) and sits under the dark icons and the players' boxes at the top. */
+.cr-top {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: max(62%, 500px);
+  background:
+    radial-gradient(ellipse 72% 88% at 50% 0, rgba(54, 210, 54, .94), rgba(34, 148, 34, .56) 38%, rgba(18, 76, 20, 0) 100%),
+    linear-gradient(rgba(21, 88, 20, .5), rgba(14, 62, 15, .26) 40%, rgba(8, 34, 10, 0));
+}
+
+/* a single column of code that falls across the screen now and then (streakOnce) */
+.cr-streak {
+  top: 0;
+  width: 16px;
+  height: 288px;
+  background: url("column.svg") center / 100% 100% no-repeat;
+  opacity: 0;
+}

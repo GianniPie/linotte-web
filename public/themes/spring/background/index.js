@@ -26,9 +26,9 @@ function grassGustOnce() {
     const jitter = (v, spread) => v * (1 + (Math.random() * 2 - 1) * spread);
     const gust = jitter(1, 0.22); // the force of this gust
     const step = jitter(230, 0.3); // ms between a slice and the next: the speed of the wave
-    document.querySelectorAll(".fx-grass:not(.fx-slice)").forEach((el) => {
+    document.querySelectorAll(".sp-grass:not(.sp-slice)").forEach((el) => {
         if (!el.getClientRects().length || !el.parentNode || el.dataset.gusting) return; // (a slice, or a layer already in a gust, is left alone)
-        const front = el.classList.contains("fx-grass-front");
+        const front = el.classList.contains("sp-grass-front");
         const a = way * (front ? 8 : 5.5) * gust;
         const lag = front ? 0 : 350 + Math.random() * 350;
         const duration = front ? jitter(2800, 0.2) : jitter(3500, 0.2);
@@ -50,7 +50,7 @@ function grassGustOnce() {
         for (let k = 0; k < SLICES; k++) {
             const from = (k * W) / SLICES - (k ? OVERLAP : 0), to = ((k + 1) * W) / SLICES + (k < SLICES - 1 ? OVERLAP : 0);
             const slice = el.cloneNode(false);
-            slice.classList.add("fx-slice");
+            slice.classList.add("sp-slice");
             Object.assign(slice.style, { left: `${el.offsetLeft + from}px`, width: `${to - from}px`, backgroundPosition: `${x0 - from}px 100%` });
             el.parentNode.insertBefore(slice, el.nextSibling);
             slices.push(slice);
@@ -79,7 +79,7 @@ function petalOnce() {
     });
     fxHosts().forEach((fx) => {
         const el = document.createElement("i");
-        el.className = "fx-petal";
+        el.className = "sp-petal";
         el.style.backgroundImage = `url("${new URL(`${kind}.svg`, import.meta.url).pathname}")`;
         fx.append(el);
         el.animate(steps, { duration: 12000 + Math.random() * 5000, easing: "linear" }).onfinish = () => el.remove();
@@ -88,7 +88,7 @@ function petalOnce() {
 
 export default {
     ink: "spring",
-    layers: ["fx-cloud fx-sp-a", "fx-cloud fx-sp-b", "fx-grass fx-grass-back", "fx-grass fx-grass-front"],
+    layers: ["sp-cloud sp-a", "sp-cloud sp-b", "sp-grass sp-grass-back", "sp-grass sp-grass-front"],
     start(ctx) {
         ["grass-back.svg", "grass-front.svg"].forEach((f) => sizeOf(new URL(f, import.meta.url).href)); // so the first gust already knows them
         ctx.every(7000, 15000, petalOnce, { first: 2500 + Math.random() * 3000 });

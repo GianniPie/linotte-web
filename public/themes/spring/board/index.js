@@ -12,11 +12,11 @@ const BLOOMS_URL = new URL("blooms.svg", import.meta.url).pathname;
 const SPRING_BLOOMS = [[17.77,4.08,4.16,"d"],[50.91,40.93,4.54,"d"],[62.15,13.61,4.21,"b"],[97.69,50.98,3.91,"p"],[82.11,4.78,5.13,"c"],[2.19,55.57,3.97,"l"],[22.11,64.5,4.8,"d"],[75.4,1.17,3.94,"d"],[46.41,57.27,3.43,"b"],[57.77,34.24,3.57,"p"],[28.46,82.07,4.87,"c"],[58.2,91.59,3.38,"l"],[27.04,57.06,4.01,"d"],[15.95,61.26,4.6,"d"],[45.79,96.8,4.07,"b"],[34.78,36.76,3.82,"p"],[82.25,96.13,4.9,"c"],[67.36,17.41,3.54,"l"],[17.74,32.68,4.01,"d"],[37.92,4.54,4.31,"d"],[57.9,53.8,4.19,"b"],[15.57,20.91,3.35,"p"],[42.41,87.05,3.92,"c"],[78.05,36.4,3.42,"l"],[63.27,81.52,4.19,"d"],[17.94,95.81,4.18,"d"],[2.14,1.05,4.29,"b"],[61.63,22.48,3.36,"p"],[77.95,84.62,4.82,"c"],[42.07,37.49,3.38,"l"],[72.35,20.9,4.88,"d"],[21.74,50.2,3.98,"d"],[37.94,64.48,4.14,"b"],[56.75,77.24,3.55,"p"],[57.8,28.98,5.08,"c"],[69.93,97.75,3.59,"l"],[93.88,36.68,4.24,"d"],[77.49,47.31,3.84,"d"]];
 let blooms = [];
 function buildFlowers() {
-    const layer = ctx.layer(ctx.grid, "div", "board-flowers");
+    const layer = ctx.layer(ctx.grid, "div", "sp-board-flowers");
     blooms = [];
     SPRING_BLOOMS.forEach(([x, y, size, kind], i) => {
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.setAttribute("class", "bloom");
+        svg.setAttribute("class", "sp-bloom");
         svg.setAttribute("viewBox", `${x - size / 2} ${y - size / 2} ${size} ${size}`);
         svg.style.cssText = `left:${x - size / 2}%;top:${y - size / 2}%;width:${size}%`;
         const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
@@ -51,7 +51,7 @@ function gustOnce() {
 // A butterfly or a bee flies over the lawn now and then (sometimes two): a wandering path from one side of the board to
 // another, turned the way it flies, drawn by the GPU on a layer of its own. Between two of them nothing runs.
 function flyOnce() {
-    const layer = document.querySelector(".board-fly");
+    const layer = document.querySelector(".sp-board-fly");
     if (!layer) return;
     const count = Math.random() < 0.25 ? 2 : 1;
     for (let n = 0; n < count; n++) setTimeout(() => flyInsect(layer), n * 1800);
@@ -106,7 +106,7 @@ function flyInsect(layer) {
         return { offset: k / frames, opacity: edgeFade, transform: `translate(${p[0] - px / 2}px, ${p[1] - px / 2}px) rotate(${angle}deg)` };
     });
     const fly = document.createElement("div");
-    fly.className = "fly" + (bee ? " bee" : "");
+    fly.className = "sp-fly" + (bee ? " sp-bee" : "");
     fly.style.width = fly.style.height = px + "px";
     fly.style.setProperty("--flap", (bee ? 0.05 + rnd() * 0.02 : 0.26 + rnd() * 0.16) + "s");
     fly.style.setProperty("--flap-to", bee ? 0.5 : 0.25 + rnd() * 0.15);
@@ -123,12 +123,12 @@ export default {
         ctx = c;
         buildFlowers();
         ctx.every(40000, 80000, gustOnce, { first: 7000 + Math.random() * 5000 });
-        ctx.layer(ctx.grid, "div", "board-fly");
+        ctx.layer(ctx.grid, "div", "sp-board-fly");
         ctx.every(7000, 17000, flyOnce, { first: 3500 + Math.random() * 3000 });
     },
     unmount() {
         ctx?.stop();
-        document.querySelectorAll(".board-flowers, .board-fly").forEach((el) => el.remove());
+        document.querySelectorAll(".sp-board-flowers, .sp-board-fly").forEach((el) => el.remove());
         blooms = [];
         ctx = null;
     },

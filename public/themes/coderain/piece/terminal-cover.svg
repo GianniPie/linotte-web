@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A patch of the screen's colour over the typed line (make-pieces.py): index.js shrinks it from the left, a dot at a time, and the characters show. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="9 9 166 166">
+  <g transform="translate(92 92) scale(1.26)">
+    <rect x="-10.75" y="8" width="50.25" height="14" fill="#05140a"/>
+  </g>
+</svg>

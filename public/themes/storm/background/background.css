@@ -18,25 +18,40 @@ body.ink-storm {
   --call-on-border: #243241;
 }
 
-.fx-far { background-image: url("far.svg"); animation: fxDrift 110s steps(550) infinite; }
-.fx-mid { background-image: url("mid.svg"); animation: fxDrift 70s steps(525) infinite; }
-.fx-near { background-image: url("near.svg"); animation: fxDrift 42s steps(420) infinite; }
+/* A layer of clouds: as high as the screen and three times the height wide, three periods of the same drawing, slid by one period
+   (so the drift loops without a seam). The drawing, the speed and the colours are the layers' own, below. */
+.st-cloud {
+  top: 0;
+  left: 0;
+  height: 100%;
+  aspect-ratio: 3 / 1;
+  background-size: 100% 100%;
+  will-change: transform;
+}
 
-.fx-glow,
-.fx-bolt {
+@keyframes st-drift {
+  to { transform: translate3d(-33.3333%, 0, 0); }
+}
+
+.st-far { background-image: url("far.svg"); animation: st-drift 110s steps(550) infinite; }
+.st-mid { background-image: url("mid.svg"); animation: st-drift 70s steps(525) infinite; }
+.st-near { background-image: url("near.svg"); animation: st-drift 42s steps(420) infinite; }
+
+.st-glow,
+.st-bolt {
   inset: 0;
   background-size: cover;
   background-position: center;
   opacity: 0;
 }
 
-.fx-glow-a { background-image: url("glow-a.svg"); }
-.fx-glow-b { background-image: url("glow-b.svg"); }
-.fx-bolt-a { background-image: url("bolt-a.svg"); }
-.fx-bolt-b { background-image: url("bolt-b.svg"); }
+.st-glow-a { background-image: url("glow-a.svg"); }
+.st-glow-b { background-image: url("glow-b.svg"); }
+.st-bolt-a { background-image: url("bolt-a.svg"); }
+.st-bolt-b { background-image: url("bolt-b.svg"); }
 
 /* a lighter band at the very top, behind the menu icons and the players' boxes (they are dark and would get lost) */
-.fx-top {
+.st-top {
   top: 0;
   left: 0;
   right: 0;
@@ -45,14 +60,14 @@ body.ink-storm {
 }
 
 /* the light of a flash over the whole sky, clouds included */
-.fx-light {
+.st-light {
   inset: 0;
   background: #cfe4ff;
   opacity: 0;
 }
 
 /* a drop that falls now and then (dropOnce in linotte.js) */
-.fx-drop {
+.st-drop {
   top: 0;
   width: 12px;
   height: 60px;

@@ -1,11 +1,11 @@
 // The Ice board: clean frosted tiles in a glacier-blue frame; the ice on the frame is a drawing (frame.svg) laid over it
 // by board.css, and little glints twinkle on the tiles now and then.
-import { twinkle } from "../../core/effects.js";
+import { twinkle } from "../effects.js";
 
 let ctx = null;
 
 function glintBoardOnce() {
-    const layer = document.querySelector(".board-glint");
+    const layer = document.querySelector(".ic-board-glint");
     if (!layer) return;
     const count = Math.random() < 0.35 ? 2 : 1;
     for (let n = 0; n < count; n++) {
@@ -23,12 +23,12 @@ export default {
     skin: "ice",
     mount(c) {
         ctx = c;
-        ctx.layer(ctx.grid, "div", "board-glint");
+        ctx.layer(ctx.grid, "div", "ic-board-glint");
         ctx.every(900, 3100, glintBoardOnce, { first: 1500 + Math.random() * 2000 });
     },
     unmount() {
         ctx?.stop();
-        document.querySelectorAll(".board-glint").forEach((el) => el.remove());
+        document.querySelectorAll(".ic-board-glint").forEach((el) => el.remove());
         ctx = null;
     },
 };

@@ -1,6 +1,10 @@
 
 
 //----------- GAME STATE ---------------
+import { pieces, pieceSrc } from "./assets.js";
+
+// the two pieces a game starts with (before anyone picks): the colour is the one in the piece's file name
+const pieceColor = (index) => "#" + pieces[index].split("_")[1].slice(0, 6);
 
 export function createInitialGameState() {
   return {
@@ -14,15 +18,15 @@ export function createInitialGameState() {
     players: {
       1: {
         name: "P1",
-        pieceImage: "/themes/classic/piece/p010_ff0606ff.svg",
-        color: "#ff0606",
+        pieceImage: pieceSrc(9),
+        color: pieceColor(9),
         points: 0,
         remainingPieces: 12,
       },
       2: {
         name: "P2",
-        pieceImage: "/themes/classic/piece/p011_b4aaaaff.svg",
-        color: "#b4aaaa",
+        pieceImage: pieceSrc(10),
+        color: pieceColor(10),
         points: 0,
         remainingPieces: 12,
       }

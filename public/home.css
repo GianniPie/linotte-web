@@ -53,6 +53,16 @@
   flex: none;
 }
 
+/* The home's blocks are layers of their own all the time. A sky's effects (a bolt, a cloud) come and go as layers of their
+   own, and each time the page's layers change the browser may paint again what lies over them: on a phone the whole home
+   (logo, buttons, header) was seen to vanish for one frame every few seconds over a sky with moving layers. */
+.home-top,
+.home-header,
+.home-main,
+.home-ad {
+  will-change: transform;
+}
+
 /* Buttons don't inherit the font by default. */
 .home-overlay button {
   font: inherit;
@@ -80,7 +90,7 @@
   gap: .5em;
   padding: 0 .75em 0 .25em !important;
   border-radius: 1.375em;
-  background: rgba(255, 255, 255, .5);
+  background: var(--pill-bg, rgba(255, 255, 255, .5)); /* a background's ink may give it a fill (themes/README.md, "The ink") */
   border: var(--btn-border);
   /* The thickness of the options icon's ring (13 of its 180.86 units, in its 2.75em). */
   border-width: calc(2.75em * 13 / 180.86);

@@ -53,7 +53,7 @@ body.board-ice .tile::before {
 
 body.board-ice.table-flipped .grid::after { rotate: 180deg; }
 
-.board-glint {
+.ic-board-glint {
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -61,9 +61,9 @@ body.board-ice.table-flipped .grid::after { rotate: 180deg; }
   contain: paint;
 }
 
-body.table-flipped .board-glint { rotate: 180deg; }
+body.table-flipped .ic-board-glint { rotate: 180deg; }
 
-.board-glint i {
+.ic-board-glint i {
   position: absolute;
   width: 5.5%;
   aspect-ratio: 1;

@@ -7,7 +7,7 @@
 // in progress when the table turns rests where it ends (data-fx-live).
 import { motionAllowed, isReduced } from "./theme-core.js";
 
-let table = {};          // piece file -> { dir, every, over, layers: [[class, file]], play(layers) }
+let table = {};          // piece path (/themes/<id>/piece/<file>) -> { dir, every, over, layers: [[class, file]], play(layers) }
 let findPieces = () => [];
 let observer = null;
 

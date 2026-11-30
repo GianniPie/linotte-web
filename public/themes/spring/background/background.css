@@ -19,13 +19,28 @@ body.ink-spring {
 
 
 /* the spring meadow: soft clouds, grass and flowers that sway in the breeze, petals that drift (petalOnce) */
-.fx-sp-a { background-image: url("clouds-a.svg"); animation: fxDrift 160s steps(1600) infinite; }
-.fx-sp-b { background-image: url("clouds-b.svg"); animation: fxDrift 100s steps(1000) infinite; }
+/* A layer of clouds: as high as the screen and three times the height wide, three periods of the same drawing, slid by one period
+   (so the drift loops without a seam). The drawing, the speed and the colours are the layers' own, below. */
+.sp-cloud {
+  top: 0;
+  left: 0;
+  height: 100%;
+  aspect-ratio: 3 / 1;
+  background-size: 100% 100%;
+  will-change: transform;
+}
+
+@keyframes sp-drift {
+  to { transform: translate3d(-33.3333%, 0, 0); }
+}
+
+.sp-a { background-image: url("clouds-a.svg"); animation: sp-drift 160s steps(1600) infinite; }
+.sp-b { background-image: url("clouds-b.svg"); animation: sp-drift 100s steps(1000) infinite; }
 
 /* The grass and flowers at the foot of the spring sky: a strip drawn once, as tall as the layer and as wide as its drawing
    says (never stretched: on a narrow screen its two ends are cropped), still. A gust of wind leans it, from its base, now
    and then (grassGustOnce in linotte.js). */
-.fx-grass {
+.sp-grass {
   left: -3%;
   width: 106%;
   bottom: 0;
@@ -35,10 +50,10 @@ body.ink-spring {
   transform-origin: 50% 100%;
 }
 
-.fx-grass-back { height: 21%; background-image: url("grass-back.svg"); }
-.fx-grass-front { height: 16%; background-image: url("grass-front.svg"); }
+.sp-grass-back { height: 21%; background-image: url("grass-back.svg"); }
+.sp-grass-front { height: 16%; background-image: url("grass-front.svg"); }
 
-.fx-petal {
+.sp-petal {
   top: 0;
   left: 0;
   width: 22px;
@@ -49,5 +64,5 @@ body.ink-spring {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fx-cloud, .fx-grass, .fx-aurora { animation: none; }
+  .sp-cloud, .sp-grass { animation: none; }
 }

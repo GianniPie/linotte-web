@@ -20,7 +20,7 @@ body.ink-ice {
 
 /* the ice: the aurora breathes and drifts (at a low rate: a layer is redrawn at every step, and on a weak or software-rendered
    screen that is what costs), now and then a glint twinkles (glintOnce) and a single flake falls (flakeOnce) */
-.fx-aurora {
+.ic-aurora {
   top: 0;
   left: -10%;
   width: 120%;
@@ -29,22 +29,22 @@ body.ink-ice {
   background: url("aurora.svg") 0 0 / 100% 100% no-repeat;
   opacity: .9;
   will-change: transform, opacity;
-  animation: fxAurora 38s steps(95) infinite alternate;
+  animation: ic-aurora-move 38s steps(95) infinite alternate;
 }
 
-@keyframes fxAurora {
+@keyframes ic-aurora-move {
   from { transform: translateX(-4%); opacity: .7; }
   to { transform: translateX(4%); opacity: 1; }
 }
 
 /* the mountains, laid over the aurora so it rises from behind the peaks (the same drawing as in the background picture) */
-.fx-range {
+.ic-range {
   inset: 0;
   background: url("range.svg") center / cover no-repeat;
 }
 
 /* a shooting star, now and then (starOnce): a thin streak of light, drawn by the browser */
-.fx-star {
+.ic-star {
   top: 0;
   left: 0;
   width: 110px;
@@ -54,14 +54,14 @@ body.ink-ice {
   opacity: 0;
 }
 
-.fx-flake {
+.ic-flake {
   top: 0;
   left: 0;
   background: url("flake.svg") center / contain no-repeat;
   opacity: 0;
 }
 
-.fx-glint {
+.ic-glint {
   width: 26px;
   height: 26px;
   background: url("glint.svg") center / contain no-repeat;

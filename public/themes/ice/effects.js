@@ -1,4 +1,4 @@
-// Small movements several themes use (one place, so they all behave the same).
+// The Ice theme's small movements.
 
 /** A glint: grows, turns a quarter and fades. The element is removed when it is done. */
 export function twinkle(el, ms) {

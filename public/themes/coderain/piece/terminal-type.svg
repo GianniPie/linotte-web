@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The line the terminal types (make-pieces.py): its characters on the baseline of the prompt. All of them are drawn; terminal-cover.svg hides them and index.js shrinks it one step at a time. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="9 9 166 166">
+  <g transform="translate(92 92) scale(1.26)">
+    <g fill="#8dffa6"><circle cx="-6" cy="15" r="3.25"/><circle cx="3.5" cy="15" r="3.25"/><circle cx="13" cy="15" r="3.25"/></g>
+  </g>
+</svg>

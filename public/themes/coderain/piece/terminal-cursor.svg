@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The cursor of the terminal (make-pieces.py): an underscore that steps along with the typing and blinks (index.js). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="9 9 166 166">
+  <g transform="translate(92 92) scale(1.26)">
+    <path d="M-6 18.5h12" stroke="#3dff7c" stroke-width="6.5" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -3,7 +3,7 @@ const flapKeys = (deg) => [{ transform: "rotate(0deg)" }, { transform: `rotate($
 export default {
   file: "p048_1b1d26ff.svg",
   fx: {
-    every: 22, layers: [["pfx-flip-l", "penguin-flipper-l.svg"], ["pfx-flip-r", "penguin-flipper-r.svg"], ["pfx-still", "penguin-body.svg"]],
+    every: 22, layers: [["ic-flip-l", "penguin-flipper-l.svg"], ["ic-flip-r", "penguin-flipper-r.svg"], ["ic-still", "penguin-body.svg"]],
     play: ([left, right]) => { left.animate(flapKeys(22), { duration: 1100, easing: "ease-in-out" }); right.animate(flapKeys(-22), { duration: 1100, easing: "ease-in-out" }); },
   },
 };

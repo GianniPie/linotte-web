@@ -24,9 +24,9 @@ function flashOnce() {
     } while (kind === lastFlashKind);
     lastFlashKind = kind;
     const f = FLASH_KINDS[kind], which = Math.random() < 0.5 ? "a" : "b";
-    play(document.querySelectorAll(".fx-glow-" + which), f.glow);
-    if (f.bolt) play(document.querySelectorAll(".fx-bolt-" + which), f.bolt);
-    play(document.querySelectorAll(".bg-fx .fx-light"), f.light);
+    play(document.querySelectorAll(".st-glow-" + which), f.glow);
+    if (f.bolt) play(document.querySelectorAll(".st-bolt-" + which), f.bolt);
+    play(document.querySelectorAll(".bg-fx .st-light"), f.light);
     if (Math.random() < 0.18) return 900 + Math.random() * 1400; // a second one right after
 }
 
@@ -35,7 +35,7 @@ function fallOne(x) {
     const fall = window.innerHeight + 140;
     fxHosts().forEach((fx) => {
         const drop = document.createElement("i");
-        drop.className = "fx-drop";
+        drop.className = "st-drop";
         drop.style.left = x + "%";
         fx.append(drop);
         drop.animate([
@@ -54,7 +54,7 @@ function dropOnce() {
 export default {
     ink: "storm",
     // bottom to top
-    layers: ["fx-cloud fx-far", "fx-glow fx-glow-a", "fx-glow fx-glow-b", "fx-cloud fx-mid", "fx-bolt fx-bolt-a", "fx-bolt fx-bolt-b", "fx-cloud fx-near", "fx-top", "fx-light"],
+    layers: ["st-cloud st-far", "st-glow st-glow-a", "st-glow st-glow-b", "st-cloud st-mid", "st-bolt st-bolt-a", "st-bolt st-bolt-b", "st-cloud st-near", "st-top", "st-light"],
     start(ctx) {
         ctx.every(7000, 16000, flashOnce, { first: 4000 + Math.random() * 4000 });
         ctx.every(5000, 12000, dropOnce, { first: 2500 + Math.random() * 3000 });

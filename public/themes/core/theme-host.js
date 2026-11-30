@@ -38,7 +38,7 @@ function unmountBoard() {
     board = null;
 }
 
-/** The board's own moving parts (its water, flowers, glints), from the theme that has this skin ("classic": none). */
+/** The board's own moving parts, from the theme that has this skin ("classic": none). */
 export function showBoard(skin) {
     boardSkin = skin;
     unmountBoard();

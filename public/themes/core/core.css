@@ -3,7 +3,7 @@
 
 /* ----- while the table turns (body.flipping, a little longer than the .6s turn: startFlip in theme-core.js) -----
    Everything that moves on its own steps aside, so the phone's graphics chip only has the turn itself to do. A turning layer
-   full of clouds, drops or flowers is drawn into a surface of its own at every frame, and the glow under the player's box is
+   full of moving drawings is drawn into a surface of its own at every frame, and the glow under the player's box is
    repainted by the CPU at every frame: that, on top of the turn, is what made themed games stutter. Every moving layer of a
    theme is marked data-fx (scope.layer): it is hidden, keeps turning unseen, and fades back in after the turn. The glow and
    the DONE/ROLL nudge wait. The still sky (body::before) and the board turn as they always did. */
@@ -13,6 +13,15 @@ body.flipping [data-fx] {
 
 body:not(.flipping) [data-fx] {
   animation: flipFadeIn .45s ease-out;
+}
+
+/* Every moving layer is a layer of the browser's own all the time, not only while it moves (see rule 6 in README.md): the layers
+   a sky or a board makes and drops (a flash, a falling petal, a glint) change the page's layer tree each time, and what lies
+   over them (the dice, the pieces, the home) was seen to vanish for a frame. A layer that is already there does not change when
+   something starts moving on it. A theme gets this by making its layers with ctx.layer() (marked data-fx); one that makes an
+   animated element some other way must write will-change: transform on it itself. */
+[data-fx] {
+  will-change: transform;
 }
 
 @keyframes flipFadeIn {
@@ -52,13 +61,10 @@ body.flipping .button.roll.nudge {
 }
 
 /* ----- the moving background: the host of the layers, one copy drawn, the effects off, the table turned ----- */
-/* ============================================
-   STORM BACKGROUND, THE PART THAT MOVES
-   ============================================
-   The still sky is the background picture; the rest is drawn once and moved by the GPU (transform and opacity only), in
+/* The still sky is the background picture; the rest is drawn once and moved by the GPU (transform and opacity only), in
    a layer of its own inside whatever shows the background (see syncBgFx in linotte.js). An animation inside the
-   background picture would be redrawn by the CPU at every frame. The clouds step at a lower rate: they look the same
-   and wake the screen less. */
+   background picture would be redrawn by the CPU at every frame. A layer that drifts steps at a lower rate: it looks the
+   same and wakes the screen less. */
 .bg-fx {
   position: absolute;
   inset: 0;
@@ -83,7 +89,7 @@ body.fx-off .bg-fx > i {
 }
 
 /* Turned for the player on the other side (FLIP, same table, portrait): the whole background turns with the game, so
-   for them the sky is above and the rain falls down. The picture is drawn again on a layer of its own (the body's own
+   for them the sky is above and what falls goes down. The picture is drawn again on a layer of its own (the body's own
    background can't turn), under the moving parts, which turn with it. */
 @media (orientation: portrait) {
   body::before {
@@ -93,8 +99,8 @@ body.fx-off .bg-fx > i {
     z-index: -1;
     pointer-events: none;
     background: inherit;
-    /* Not turned smoothly: a full-screen layer turning with the table (and the sky's cloud layers under it, three times as
-       wide as the screen) was the biggest part of what the phone's graphics chip could not keep up with. The sky steps
+    /* Not turned smoothly: a full-screen layer turning with the table (and the sky's layers under it, some of them several times
+       as wide as the screen) was the biggest part of what the phone's graphics chip could not keep up with. The sky steps
        over in one go, half way through the turn (measured on a phone: fewer stalls than turning it). */
     transition: rotate 0s linear .3s;
   }
@@ -112,17 +118,4 @@ body.fx-off .bg-fx > i {
 .bg-fx > i {
   position: absolute;
   display: block;
-}
-
-.fx-cloud {
-  top: 0;
-  left: 0;
-  height: 100%;
-  aspect-ratio: 3 / 1; /* three periods, slid by one */
-  background-size: 100% 100%;
-  will-change: transform;
-}
-
-@keyframes fxDrift {
-  to { transform: translate3d(-33.3333%, 0, 0); }
 }

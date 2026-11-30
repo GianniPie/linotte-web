@@ -1,7 +1,7 @@
 // The Ice sky: an aurora of tall thin rays that drifts and now and then swells, the mountains over it, a snowflake that
 // falls, a glint that twinkles on the snow, and a shooting star across the upper sky.
 import { fxHosts } from "../../core/background.js";
-import { twinkle } from "../../core/effects.js";
+import { twinkle } from "../effects.js";
 
 // A single snowflake falls, swaying, now and then (a falling snow all the time was too heavy to draw).
 function flakeOnce() {
@@ -14,7 +14,7 @@ function flakeOnce() {
     });
     fxHosts().forEach((fx) => {
         const el = document.createElement("i");
-        el.className = "fx-flake";
+        el.className = "ic-flake";
         el.style.width = el.style.height = size + "px";
         fx.append(el);
         el.animate(steps, { duration: ms, easing: "linear" }).onfinish = () => el.remove();
@@ -29,7 +29,7 @@ function starOnce() {
     const angle = Math.atan2(dy, dx) * 180 / Math.PI;
     fxHosts().forEach((fx) => {
         const el = document.createElement("i");
-        el.className = "fx-star";
+        el.className = "ic-star";
         fx.append(el);
         el.animate([
             { opacity: 0, transform: `translate(${x0}px, ${y0}px) rotate(${angle}deg)`, offset: 0 },
@@ -43,7 +43,7 @@ function starOnce() {
 // drift, which the CSS animation already moves).
 function auroraSurgeOnce() {
     const rise = 1.06 + Math.random() * 0.1;
-    document.querySelectorAll(".fx-aurora").forEach((el) => {
+    document.querySelectorAll(".ic-aurora").forEach((el) => {
         if (!el.getClientRects().length) return;
         el.animate([
             { scale: "1 1", offset: 0 },
@@ -60,7 +60,7 @@ function glintOnce() {
         const x = 4 + Math.random() * 92, y = 68 + Math.random() * 29, size = 16 + Math.random() * 22, ms = 900 + Math.random() * 900;
         fxHosts().forEach((fx) => {
             const el = document.createElement("i");
-            el.className = "fx-glint";
+            el.className = "ic-glint";
             el.style.cssText = `left:${x}%;top:${y}%;width:${size}px;height:${size}px`;
             fx.append(el);
             twinkle(el, ms);
@@ -71,7 +71,7 @@ function glintOnce() {
 export default {
     ink: "ice",
     // bottom to top: the aurora, then the mountains over it
-    layers: ["fx-aurora", "fx-range"],
+    layers: ["ic-aurora", "ic-range"],
     start(ctx) {
         ctx.every(1300, 3700, glintOnce, { first: 1200 + Math.random() * 1500 });
         ctx.every(4000, 11000, flakeOnce, { first: 2500 + Math.random() * 3000 });

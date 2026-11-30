@@ -1,6 +1,6 @@
 /* The insects that fly over the spring board now and then (flyOnce in linotte.js): over the tiles and the pieces, under the
    highlights. The game moves the insect; its wings flap by themselves (a scale of the width, on the GPU). */
-.board-fly {
+.sp-board-fly {
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -10,11 +10,11 @@
   transition: rotate .6s ease;
 }
 
-body.table-flipped .board-fly {
+body.table-flipped .sp-board-fly {
   rotate: 180deg;
 }
 
-.board-fly .fly {
+.sp-board-fly .sp-fly {
   position: absolute;
   left: 0;
   top: 0;
@@ -22,27 +22,27 @@ body.table-flipped .board-fly {
   opacity: 0;
 }
 
-.board-fly .fly i {
+.sp-board-fly .sp-fly i {
   position: absolute;
   inset: 0;
   background-size: 100% 100%;
   background-repeat: no-repeat;
   filter: drop-shadow(0 .06em .06em rgba(20, 50, 20, .35));
-  animation: flyFlap var(--flap, .32s) ease-in-out infinite alternate;
+  animation: sp-fly-flap var(--flap, .32s) ease-in-out infinite alternate;
 }
 
-@keyframes flyFlap {
+@keyframes sp-fly-flap {
   from { transform: scaleX(1); }
   to { transform: scaleX(var(--flap-to, .3)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .board-fly .fly i { animation: none; }
+  .sp-board-fly .sp-fly i { animation: none; }
 }
 body.board-spring.table-flipped .grid::after {
   rotate: 180deg;
 }
-body.table-flipped .board-flowers {
+body.table-flipped .sp-board-flowers {
   rotate: 180deg;
 }
 
@@ -71,7 +71,7 @@ body.board-spring .grid::after {
 }
 
 /* The flowers of the spring board (syncBoardFlowers in linotte.js): each its own drawing, a gust moves them now and then. */
-.board-flowers {
+.sp-board-flowers {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -81,7 +81,7 @@ body.board-spring .grid::after {
   transition: rotate .6s ease;
 }
 
-.board-flowers .bloom {
+.sp-board-flowers .sp-bloom {
   position: absolute;
   display: block;
   height: auto;

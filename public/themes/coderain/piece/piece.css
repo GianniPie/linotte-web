@@ -1,0 +1,16 @@
+/* What the pieces' layers wait as until index.js plays them. */
+
+/* the pill's glint waits invisible */
+.cr-glint {
+  opacity: 0;
+}
+
+/* the terminal's typed line waits hidden */
+.cr-type {
+  opacity: 0;
+}
+
+/* the terminal's cover shrinks towards its right edge (x 39.5 of the screen: 80% of the piece's frame) */
+.cr-cover {
+  transform-origin: 80% 50%;
+}

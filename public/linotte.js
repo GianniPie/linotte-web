@@ -198,6 +198,7 @@ import { recentErrors } from "./diagnostics.js"; // the last errors of the page,
 import "./a11y.js"; // roles, names, keyboard and states for the buttons that are not <button>s
 import { THEMES, themeById } from "./shared/themes.js";
 import { startFlip } from "./themes/core/theme-core.js";
+import { buildOptionCards } from "./themes/core/cards.js";
 import { initThemeHost, showBackground as showThemeBackground, showBoard, remount, boardPlace, boardRedraw } from "./themes/core/theme-host.js";
 import { initMotion, setMotionPreference, motionPreference, outsideBlock, batteryIsLow, onOutsideBlockChange } from "./themes/core/motion.js";
 import { PIECE_FX } from "./themes/registry.js";
@@ -205,6 +206,7 @@ import { watchPieces, resyncPieces } from "./themes/core/piece-fx.js";
 import { pushOffered, pushEnabled, pushUndecided, enablePush, disablePush, syncPush, forgetPushSync, listenForPushTaps } from "./push.js";
 import { OnlineClient, shareOrigin, hasConsent, saveConsent, inviteLink, pendingJoinCode, pendingFriendCode, setOnlineSession, wasInOnlineSession, fetchPro, lastKnownPro, lastKnownStar, lastKnownRole, lastKnownXp, lastKnownRecord, lastKnownToday, claimAdReward, fetchLeaderboard, fetchFriends, fetchPlayer, sendFeedback, getPlayerId } from "./online.js";
 import { levelOf, levelStart, badgeTier, rewardsAt, nextReward, LEVEL_UNLOCKS, FREE_LOOKS, unlockLevel, themeOfLook, THEME_LOOKS, AD_REWARDS_PER_DAY, ONLINE_WIN_POINTS, ONLINE_FINISHED_POINTS, BOT_WIN_POINTS, botWinPayout, DAILY_BONUS_POINTS, ABANDON_PENALTY, ABANDON_BASE, onlinePayout, validMode, MODE_NORMAL, MODE_RUTHLESS } from "./shared/level.js";
+buildOptionCards(); // the dice, backgrounds and board skins of every theme: cards made from the manifests, before anything looks for them
 let gameState = createInitialGameState();
 gameState.players[1].name = t("YOU");
 gameState.players[2].name = "BOT";
@@ -1782,7 +1784,7 @@ function newGameOffline(startingPlayer = 1) {
 
 function clearBoardVisuals() {
     forcedWinner = null; // every new game (any mode) starts with no forfeit on record
-    boardRedraw(); // (the Storm board puts back the drops of the tiles with no piece)
+    boardRedraw(); // (a board may put back what it keeps on the tiles that have no piece)
     for (let r = 0; r < 5; r++) {
         for (let c = 0; c < 5; c++) {
             const piece = document.getElementById("p" + r + c);
@@ -2859,7 +2861,7 @@ function placePiece(pieceId) {
     applyTidyness(piece);
     selectedTileId = pieceId;
     buzz(45); // the piece lands
-    boardPlace(Number(pieceId[1]), Number(pieceId[2])); // (the Storm board: the water of its tile runs off)
+    boardPlace(Number(pieceId[1]), Number(pieceId[2])); // (a board may react to a piece landing on its tile)
 
     if (prewPiece !== null) {
         if (prewPiece !== piece) {

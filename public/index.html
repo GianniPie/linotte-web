@@ -37,8 +37,6 @@
     <script>
         try {
             var ownBg = localStorage.getItem("linotte-own-bg");
-            // (a path saved before the main theme's files moved into themes/classic)
-            if (ownBg) ownBg = ownBg.replace("/resources/images/backgrounds/", "/themes/classic/background/");
             if (ownBg) document.documentElement.style.setProperty("--own-bg", "url('" + ownBg + "')");
         } catch (e) { /* storage off: the default */ }
     </script>
@@ -48,16 +46,8 @@
     <link href="animations.css" rel="stylesheet" type="text/css" />
     <link href="linotte.css" rel="stylesheet" type="text/css" />
     <link href="themes/core/core.css" rel="stylesheet" type="text/css" />
-    <link href="themes/classic/background/background.css" rel="stylesheet" type="text/css" />
-    <link href="themes/storm/background/background.css" rel="stylesheet" type="text/css" />
-    <link href="themes/storm/board/board.css" rel="stylesheet" type="text/css" />
-    <link href="themes/spring/background/background.css" rel="stylesheet" type="text/css" />
-    <link href="themes/spring/board/board.css" rel="stylesheet" type="text/css" />
-    <link href="themes/ice/background/background.css" rel="stylesheet" type="text/css" />
-    <link href="themes/ice/board/board.css" rel="stylesheet" type="text/css" />
-    <link href="themes/spring/piece/piece.css" rel="stylesheet" type="text/css" />
-    <link href="themes/ice/piece/piece.css" rel="stylesheet" type="text/css" />
-    <link href="themes/ice/dice/dice.css" rel="stylesheet" type="text/css" />
+    <!-- the CSS of the themes goes here, each from its own manifest (themes/core/styles.js) -->
+    <template id="theme-styles"></template>
     <link href="online.css" rel="stylesheet" type="text/css" />
     <link href="home.css" rel="stylesheet" type="text/css" />
     <link href="demo.css" rel="stylesheet" type="text/css" />
@@ -962,52 +952,7 @@
                     <div class="title" data-i18n>Dice style</div>
                     <div class="opt-current" id="dice-current"></div>
                     <div class="car-list-wrapper">
-                        <ul class="car-list">
-                            <li class="car-item">
-                                <div class="car-item-content die-options" id="do0"><img
-                                        src="themes/classic/dice/traditional-preview.webp"></div>
-                            </li>
-                            <li class="car-item">
-                                <div class="car-item-content die-options" id="do1"><img
-                                        src="themes/classic/dice/classic-preview.svg"></div>
-                            </li>
-                            <li class="car-item">
-                                <div class="car-item-content die-options" id="do2"><img
-                                        src="themes/classic/dice/red-preview.png"></div>
-                            </li>
-                            <li class="car-item">
-                                <div class="car-item-content die-options" id="do3"><img
-                                        src="themes/classic/dice/flat-preview.svg"></div>
-                            </li>
-                            <li class="car-item">
-                                <div class="car-item-content die-options" id="do4"><img
-                                        src="themes/classic/dice/chinese-preview.png"></div>
-                            </li>
-                            <li class="car-item">
-                                <div class="car-item-content die-options" id="do5"><img
-                                        src="themes/classic/dice/persian-preview.png"></div>
-                            </li>
-                            <li class="car-item">
-                                <div class="car-item-content die-options" id="do6"><img
-                                        src="themes/classic/dice/candy-preview.webp"></div>
-                            </li>
-                            <li class="car-item">
-                                <div class="car-item-content die-options" id="do7"><img
-                                        src="themes/classic/dice/space-preview.webp"></div>
-                            </li>
-                            <li class="car-item" hidden><!-- a theme's look: shown to whoever has the theme (applyThemeAccess) -->
-                                <div class="car-item-content die-options" id="do8"><img
-                                        src="themes/storm/dice/preview.png"></div>
-                            </li>
-                            <li class="car-item" hidden>
-                                <div class="car-item-content die-options" id="do9"><img
-                                        src="themes/spring/dice/preview.png"></div>
-                            </li>
-                            <li class="car-item" hidden>
-                                <div class="car-item-content die-options" id="do10"><img
-                                        src="themes/ice/dice/preview.webp"></div>
-                            </li>
-                        </ul>
+                        <ul class="car-list" id="dice-list"></ul><!-- filled in from the themes' manifests (themes/core/cards.js) -->
                         <button class="car-button previous" data-carousel="die" data-direction="previous"
                             type="button"></button>
                         <button class="car-button next" data-carousel="die" data-direction="next"
@@ -1020,73 +965,19 @@
                     <div class="title" data-i18n>Background</div>
                     <div class="opt-current" id="bg-current"></div>
                     <div class="car-list-wrapper">
-                        <ul class="car-list">
-                            <li class="car-item">
-                                <div class="car-item-content bg-options" id="bg0"><img
-                                        src="themes/classic/background/confetti-doodles-preview.png"></div>
-                            </li>
-                            <li class="car-item">
-                                <div class="car-item-content bg-options" id="bg1"><img
-                                        src="themes/classic/background/diamond-sunset-preview.png"></div>
-                            </li>
-                            <li class="car-item">
-                                <div class="car-item-content bg-options" id="bg2"><img
-                                        src="themes/classic/background/liquid-cheese-preview.png"></div>
-                            </li>
-                            <li class="car-item">
-                                <div class="car-item-content bg-options" id="bg3"><img
-                                        src="themes/classic/background/tortoise-shell-preview.png"></div>
-                            </li>
-                            <li class="car-item">
-                                <div class="car-item-content bg-options" id="bg4"><img
-                                        src="themes/classic/background/sun-tornado-preview.png"></div>
-                            </li>
-                            <li class="car-item">
-                                <div class="car-item-content bg-options" id="bg5"><img
-                                        src="themes/classic/background/pattern-randomized-preview.png"></div>
-                            </li>
-                            <li class="car-item">
-                                <div class="car-item-content bg-options" id="bg6"><img
-                                        src="themes/classic/background/subtle-prism-preview.png"></div>
-                            </li>
-                            <li class="car-item">
-                                <div class="car-item-content bg-options" id="bg7"><img
-                                        src="themes/classic/background/parabolic-ellipse-preview.png"></div>
-                            </li>
-                            <li class="car-item">
-                                <div class="car-item-content bg-options" id="bg8"><img
-                                        src="themes/classic/background/repeating-triangles-preview.png"></div>
-                            </li>
-                            <li class="car-item" hidden><!-- a theme's look: shown to whoever has the theme (applyThemeAccess) -->
-                                <div class="car-item-content bg-options" id="bg9"><img
-                                        src="themes/storm/background/preview.png"></div>
-                            </li>
-                            <li class="car-item" hidden>
-                                <div class="car-item-content bg-options" id="bg10"><img
-                                        src="themes/spring/background/preview.png"></div>
-                            </li>
-                            <li class="car-item" hidden>
-                                <div class="car-item-content bg-options" id="bg11"><img
-                                        src="themes/ice/background/preview.png"></div>
-                            </li>
-                        </ul>
+                        <ul class="car-list" id="bg-list"></ul><!-- filled in from the themes' manifests (themes/core/cards.js) -->
                         <button class="car-button previous" data-carousel="bg" data-direction="previous"
                             type="button"></button>
                         <button class="car-button next" data-carousel="bg" data-direction="next" type="button"></button>
                     </div>
                 </section>
 
-                <!-- the look of the board: Classic, and those that come with a theme (the whole section shows once the account has a theme) -->
+                <!-- the look of the board: the main theme's, and those that come with a theme (the whole section shows once the account has a theme) -->
                 <section id="boardskin-section" hidden>
                     <div class="title" data-i18n>Board</div>
                     <div class="opt-current" id="boardskin-current"></div>
                     <div class="car-list-wrapper">
-                        <div class="car-list list-centered">
-                            <div class="car-item skin-options" id="bs0"><img src="themes/classic/board/preview.png"></div>
-                            <div class="car-item skin-options" id="bs1" hidden><img src="themes/storm/board/preview.png"></div>
-                            <div class="car-item skin-options" id="bs2" hidden><img src="themes/spring/board/preview.png"></div>
-                            <div class="car-item skin-options" id="bs3" hidden><img src="themes/ice/board/preview.png"></div>
-                        </div>
+                        <div class="car-list list-centered" id="boardskin-list"></div><!-- filled in from the themes' manifests (themes/core/cards.js) -->
                         <button class="car-button previous" data-carousel="boardskin" data-direction="previous"
                             type="button"></button>
                         <button class="car-button next" data-carousel="boardskin" data-direction="next" type="button"></button>

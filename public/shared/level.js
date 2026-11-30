@@ -105,7 +105,7 @@ export function badgeTier(level) {
 // PERSIAN dice (3, 4, 5) and Linotte's own green background (Sun Tornado, 4) are free; every other one is
 // earned, about one a level at first. CANDY (6) comes first, SPACE (7) after it. The options list
 // them in this order (see sortLooksByLevel in linotte.js).
-// What a player has before anything is unlocked, and what unlocks the rest: read from the manifests (themes/classic/manifest.js:
+// What a player has before anything is unlocked, and what unlocks the rest: read from the manifests (the main theme's:
 // `default` and `unlock`, the level that opens an option).
 const optionsFor = (kind) => optionsOf(kind);
 export const FREE_LOOKS = { dice: optionsFor("dice").find((o) => o.default).index, background: optionsFor("background").find((o) => o.default).index };

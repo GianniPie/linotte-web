@@ -143,7 +143,7 @@ html {
 .body {
   text-align: center;
   background-color: whitesmoke;
-  background-image: var(--own-bg, url("themes/classic/background/sun-tornado.svg"));
+  background-image: var(--own-bg, var(--default-bg));
   background-position: center center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -722,6 +722,8 @@ body.table-flipped .tile::before {
      wrapper's own stacking context above the canvas instead. */
   position: relative;
   z-index: 2;
+  /* Same reason as .wrapDie: the jump of one piece must not change the layers of the others. */
+  will-change: transform;
 }
 
 .piece {
@@ -1054,7 +1056,9 @@ body.table-flipped .tile::before {
   width: round(down, 85%, 2px);
   background-position: 50%;
   transition: transform var(--tap) var(--ease-out);
-
+  /* A layer of its own all the time: a die that starts its tap animation would otherwise become a new layer in the middle of the
+     others, and the browser paints all of them again over one frame (seen on a phone as every die dropping out for an instant). */
+  will-change: transform;
 }
 
 /* Game over: dice, results/calls and ROLL are dead weight and get dimmed
@@ -1289,6 +1293,13 @@ summary:focus-visible {
 
 .button.done {
   background-color: rgb(70, 94, 228);
+}
+
+/* Layers of their own all the time (same reason as .wrapDie): a press or a nudge that makes one of them a layer in the
+   middle of the others made the ROLL button drop out for a frame when its counter changed. */
+.button.roll,
+.button.done {
+  will-change: transform;
 }
 
 .button.roll {
@@ -1682,7 +1693,7 @@ html.is-resizing *::after {
 .opt-bg {
   position: absolute;
   inset: 0;
-  background-image: var(--own-bg, url("themes/classic/background/sun-tornado.svg"));
+  background-image: var(--own-bg, var(--default-bg));
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -1699,6 +1710,9 @@ html.is-resizing *::after {
   height: 60px;
   padding: 0 14px;
   box-sizing: border-box;
+  /* A layer of its own all the time (see .div-table): the tab icons were seen to vanish for one frame every few seconds
+     over a moving sky. */
+  will-change: transform;
 }
 
 .icon {
@@ -3366,14 +3380,14 @@ label {
 /* An online guest's badge ("Guest", where the server gave no level) is the quiet kind: no fill, a thin line and a softer ink,
    so it doesn't weigh like a level. */
 .player[data-guest][data-badge]:not([data-badge=""])::after {
-  background: transparent;
-  color: rgba(0, 0, 0, .55);
-  border-color: rgba(0, 0, 0, .25);
+  background: var(--guest-bg, transparent); /* a background's ink may give the pastille a fill (themes/README.md, "The ink") */
+  color: var(--guest-ink, rgba(0, 0, 0, .55));
+  border-color: var(--guest-line, rgba(0, 0, 0, .25));
 }
 
 .player.dark-box[data-guest][data-badge]:not([data-badge=""])::after {
-  color: rgba(255, 255, 255, .72);
-  border-color: rgba(255, 255, 255, .32);
+  color: var(--guest-ink, rgba(255, 255, 255, .72));
+  border-color: var(--guest-line, rgba(255, 255, 255, .32));
 }
 
 /* Everyone's level shows; Pro adds the star (in the text). */

@@ -9,14 +9,14 @@ let ctx = null;
 // by the GPU on a layer of its own; between two of them nothing runs.
 const RAIN_LANES = [[2.9, 8, 34], [77.3, 46, 30], [42.9, 22, 38], [17.2, 50, 30], [62.8, 12, 32]]; // x, y, how far (% of the board)
 function rainOnce() {
-    const layer = document.querySelector(".board-rain");
+    const layer = document.querySelector(".st-board-rain");
     if (!layer) return;
     const [x, y, dist] = RAIN_LANES[Math.floor(Math.random() * RAIN_LANES.length)];
     const drop = document.createElement("i");
-    drop.className = "rdrop";
+    drop.className = "st-rdrop";
     drop.style.cssText = `left:${x - 2.1}%;top:${y - 2.1}%`;
     const trail = document.createElement("i");
-    trail.className = "rtrail";
+    trail.className = "st-rtrail";
     trail.style.cssText = `left:${x - 0.375}%;top:${y + 0.8}%;height:${dist}%`;
     layer.append(trail, drop);
     const total = 11300; // fade in .6, wait 1.2, slide 5.5, hold 1.2, fade out 2.8 (seconds)
@@ -51,16 +51,16 @@ let drops = []; // { el, x, y, w, gone, grow }
 const tileOfDrop = (d) => [Math.min(4, Math.floor(d.y / 20)), Math.min(4, Math.floor(d.x / 20))];
 
 function buildDrops() {
-    document.querySelectorAll(".board-drops").forEach((el) => el.remove());
+    document.querySelectorAll(".st-board-drops").forEach((el) => el.remove());
     drops = [];
     const table = ctx.table();
-    const layer = ctx.layer(ctx.grid, "div", "board-drops");
+    const layer = ctx.layer(ctx.grid, "div", "st-board-drops");
     for (const [x, y, w] of STORM_DROPS) {
         const d = { x, y, w, gone: false, grow: 1 };
         const [r, c] = tileOfDrop(d);
         if (table?.[r]?.[c]) continue; // a piece is already there: its drops have slid away
         d.el = document.createElement("i");
-        d.el.className = "sdrop";
+        d.el.className = "st-sdrop";
         d.el.style.cssText = `left:${x - w / 2}%;top:${y - w / 2}%;width:${w}%`;
         layer.append(d.el);
         drops.push(d);
@@ -68,7 +68,7 @@ function buildDrops() {
 }
 
 function slideAway(r, c) {
-    const layer = document.querySelector(".board-drops");
+    const layer = document.querySelector(".st-board-drops");
     if (!layer) return;
     const here = drops.filter((d) => !d.gone && tileOfDrop(d).join() === `${r},${c}`);
     for (const d of here) {
@@ -83,7 +83,7 @@ function slideAway(r, c) {
         const run = dist / d.w * 100; // translateY is in % of the drop's own height
         const ms = 1500 + dist * 95; // 2.3 to 3.6 seconds: slower than a touch, like the water that slides by itself
         const trail = document.createElement("i");
-        trail.className = "dtrail";
+        trail.className = "st-dtrail";
         trail.style.cssText = `left:${d.x - 0.2}%;top:${d.y}%;height:${dist}%`;
         layer.append(trail);
         const wait = Math.random() * 120;
@@ -114,13 +114,13 @@ export default {
     skin: "storm",
     mount(c) {
         ctx = c;
-        ctx.layer(ctx.grid, "div", "board-rain");
+        ctx.layer(ctx.grid, "div", "st-board-rain");
         ctx.every(25000, 55000, rainOnce, { first: 6000 + Math.random() * 4000 });
         buildDrops();
     },
     unmount() {
         ctx?.stop();
-        document.querySelectorAll(".board-rain, .board-drops").forEach((el) => el.remove());
+        document.querySelectorAll(".st-board-rain, .st-board-drops").forEach((el) => el.remove());
         drops = [];
         ctx = null;
     },

@@ -1,3 +1,8 @@
+/* The background a new player has (the manifest's `default`): the game paints it until the player's own choice is there (linotte.css) */
+:root {
+  --default-bg: url("sun-tornado.svg");
+}
+
 /* The ink of each of the main theme's backgrounds: how the game's own colours read over it (themes/README.md, "The ink").
    Every background declares the whole set, even what it keeps as the default, and each has its own block: a pale one and a dark
    one do not want the same colours (--result-icon above all, the symbols of the combinations, white on a bright background

@@ -47,6 +47,15 @@ if (LANG !== "en") {
     } catch (err) {
         console.error("language not loaded:", err.message);
     }
+    // The themes bring their own texts (their names, their dice's): `texts` in a theme's manifest lists the languages it has, and
+    // themes/<id>/lang/<code>.js holds them. A theme that does not speak the language stays in English.
+    try {
+        const { ALL_THEMES } = await import("./themes/manifests.js");
+        const own = await Promise.all(ALL_THEMES.filter((theme) => theme.texts?.includes(LANG)).map(async (theme) => (await import(`./themes/${theme.id}/lang/${LANG}.js`)).default));
+        DICT = Object.assign({}, DICT, ...own);
+    } catch (err) {
+        console.error("themes' texts not loaded:", err.message);
+    }
 }
 
 const squash = (text) => String(text).replace(/\s+/g, " ").trim();

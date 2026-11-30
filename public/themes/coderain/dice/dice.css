@@ -1,0 +1,5 @@
+/* The Code Rain dice are black glass with a green rim: their shadow on the table is a soft green glow (body.dice-coderain, set when
+   they are the dice on the table). */
+body.dice-coderain .die.black-shadow:not(.selected)::before {
+  box-shadow: rgba(0, 255, 65, .3) .1875em .3125em .6em calc(.125em + var(--die-gap));
+}
