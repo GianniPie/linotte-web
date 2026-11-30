@@ -42,12 +42,13 @@ let effectsTimer = 0, effectsSafety = 0;
 let watcher = null;
 
 // What never ends (clouds drifting, rain falling) is paused where it is. What comes and goes (a bolt, a glint, a petal, a flipper) is
-// brought to its end at once, as when the table turns: stopped half way, a bolt would hold the sky white.
+// brought to its end at once, as when the table turns: stopped half way, a bolt would hold the sky white. A movement whose `id` is
+// "fx-hold" (a gust leaning the grass) is paused where it is too: brought to its end at once, the grass would snap upright.
 function freezeIn(root) {
     if (!root.getAnimations) return;
     for (const a of root.getAnimations({ subtree: true })) {
         if (a.playState !== "running") continue;
-        if (a.effect?.getComputedTiming().iterations === Infinity) { a.pause(); frozen.add(a); }
+        if (a.id === "fx-hold" || a.effect?.getComputedTiming().iterations === Infinity) { a.pause(); frozen.add(a); }
         else { try { a.finish(); } catch { /* an endless one */ } }
     }
 }

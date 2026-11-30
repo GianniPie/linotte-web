@@ -12,6 +12,14 @@ then turns it into a numbered, dated version and bumps the number everywhere.
 
 ## [Unreleased]
 
+## [2.35.18] - 2026-11-30
+
+### Fixed
+- **The first tap on a tile sometimes did nothing.** A piece that has landed leaves `opacity: 1` on its wrapper, and the next game (a new game, RESTART, a rematch) did not clear it: a tile that had held a piece in the game before read as occupied, so the first tap on it "removed" a piece that was not there (nothing to see) and only the second tap placed one. A new game now clears what the pieces of the last one left on the board (`clearBoardVisuals`: the wrapper's opacity and its jump classes, the tentative piece, the selected tile, and a landing wait that is over).
+- **A game against the bot left for the home no longer plays the next one.** The bot's turn (its pauses between rolling, keeping and placing) and the end of a turn (waiting for the animations) belonged to no game in particular: leaving a game for the home paused them, and starting another game released the pause, so the old bot woke up and rolled and placed in the player's place, or the new game began already under way. Every game now has a number (`gameEpoch` in `linotte.js`, raised when a game is started, resumed or joined); a turn carries the number it began under and stops by itself, touching nothing, when it is no longer the game on the table.
+- **The options carousels now glide with the phone's own momentum.** Even `scroll-snap-type: proximity` took the swipe over as soon as the finger was up (the items are close, so every stop is "near" one); there is no CSS snap now, and the list settles on the nearest item with a short slide when the movement ends (`settleList`).
+- **Spring: no more blinks at the gust of wind, and the flowers no longer jump upright.** The grass layers had no `will-change: transform`, so each gust made them become a layer of their own and cease to be one (and the new slices were drawn only when they appeared): the screen blinked. They now keep their layer, the slices stand over the grass for a moment before it gives way, and the sizes are exact instead of rounded. The gust is also no longer brought to its end at once when the sparks of a line play or a game ends (which snapped the flowers upright): a movement with the animation `id` `"fx-hold"` is paused where it is and goes on afterwards (`core/theme-core.js`, README rule 9).
+
 ## [2.35.17] - 2026-11-30
 
 ### Added

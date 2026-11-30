@@ -209,6 +209,12 @@ import { levelOf, levelStart, badgeTier, rewardsAt, nextReward, LEVEL_UNLOCKS, F
 onFairyTrailsActive(setGameEffects); // the themes stand still while the sparks of a line play (they have all the graphics)
 buildOptionCards(); // the dice, backgrounds and board skins of every theme: cards made from the manifests, before anything looks for them
 let gameState = createInitialGameState();
+// Which game is on the table: raised every time a game is started, resumed or joined. What a game began on its own (the bot's turn
+// that waits between its moves, the end of a turn that waits for an animation) carries the number it started under and stops by
+// itself when it is no longer the game on the table: a game left for the home waits paused, and the next game's setPaused(false)
+// would otherwise wake the old bot, which then played the new game (rolled and placed in the player's place).
+let gameEpoch = 0;
+const STALE_GAME = Symbol("stale game");
 gameState.players[1].name = t("YOU");
 gameState.players[2].name = "BOT";
 
@@ -285,6 +291,7 @@ function savedGame() {
 function resumeSavedGame() {
     const g = savedGame();
     if (!g) return false;
+    gameEpoch++;
     gameState = g.state;
     myTurns = Number(g.myTurns) || 0;
     if (g.mode === "bot") startBot(g.strategy || "points");
@@ -1712,6 +1719,7 @@ botStrategyButtons.forEach(btn => {
 });
 
 function newGameVsBot(strategy, startingPlayer = 1) {
+    gameEpoch++;
     startPointsFlowIfPending();
     showOwnLooks(); // after an online game at someone else's table
     leaveOnlineGameIfAny();
@@ -1755,6 +1763,7 @@ function newGameVsBot(strategy, startingPlayer = 1) {
 // P1/P2 -- see isMyTurn()'s "offline" branch, which never dims/disables
 // either side's controls since there's only one local player either way.
 function newGameOffline(startingPlayer = 1) {
+    gameEpoch++;
     startPointsFlowIfPending();
     showOwnLooks(); // after an online game at someone else's table
     leaveOnlineGameIfAny();
@@ -1797,9 +1806,16 @@ function clearBoardVisuals() {
             if (!piece) continue;
             piece.style.backgroundImage = "";
             const wrapper = piece.parentElement;
-            wrapper.classList.remove("img-bounce", "img-disappear");
+            wrapper.classList.remove("img-bounce", "img-disappear", "piece-jump", "piece-tap");
+            // placePiece() bakes `opacity: 1` into the wrapper when the piece has landed. Left there, a tile used in the game before
+            // read as occupied in the next one (handleTile decides place or remove by that opacity): the first tap on it took away a
+            // piece that was not there, and only the second tap placed one.
+            wrapper.style.opacity = "";
         }
     }
+    prewPiece = null; // (the tentative piece of the game before, a tile that may have nothing on it now)
+    selectedTileId = null;
+    pieceEnabled = true;
 }
 
 
@@ -1980,7 +1996,7 @@ function centerLists(smooth = false) {
 }
 
 
-// The carousels glide with the phone's own momentum (their CSS snap is `proximity`, not `mandatory`: that would cut a swipe short).
+// The carousels glide with the phone's own momentum (they have no CSS snap: `mandatory` cuts a swipe short, and `proximity` still takes it over as soon as the finger is up).
 // Where a swipe or a press on an arrow ends, the list settles with a short slide on the item nearest to its centre.
 function settleList(list) {
     const box = list.getBoundingClientRect();
@@ -3081,6 +3097,7 @@ endGameDoneBtn.addEventListener("click", () => {
 let giveUpHintFor = null; // the game whose "you can give up" hint was shown
 function performEndTurn() {
     console.log("doneButton");
+    const epoch = gameEpoch; // the game this turn ends (its animations may finish after another game has begun)
 
     // The bot logs its own turn (with full decision data) from inside
     // playBotTurn before this runs; this only covers the human player's
@@ -3137,13 +3154,15 @@ function performEndTurn() {
     // have actually finished, so it never starts overlapping the previous
     // turn's celebration still playing out.
     playLinesSequentially(lastMoveLines, () => {
+        if (epoch !== gameEpoch) return;
         celebratePoints(lastMoveLines, before, async () => {
+            if (epoch !== gameEpoch) return;
             // A short beat after the last animation (the points change
             // included) before the turn actually passes -- only when
             // something played, so a plain turn isn't slowed down.
             if (lastMoveLines.length > 0) {
                 await sleep(TURN_HANDOVER_BEAT_MS);
-                if (!turnHandoverPending) return; // a new game started meanwhile
+                if (epoch !== gameEpoch || !turnHandoverPending) return; // a new game started meanwhile
             }
             // Only now, with every animation done, does the turn actually
             // pass: highlight, controls dimming and (same-table) page flip.
@@ -3321,6 +3340,14 @@ async function sleep(ms) {
 }
 
 
+// The bot's pauses (and every wait of a game's own): when the game that began them is no longer the one on the table, the wait
+// ends by throwing STALE_GAME, which stops the whole turn (playBotTurn catches it).
+async function gameSleep(epoch, ms) {
+    await sleep(ms);
+    if (epoch !== gameEpoch) throw STALE_GAME;
+}
+
+
 //----------- BOT DECISION LOG (see public/bot-log.html) ---------------
 // A live, copy-pasteable trace of every choice the bot makes this turn --
 // dice, roll/stop, call, lock, and the full placement breakdown (chosen
@@ -3430,6 +3457,7 @@ async function playBotTurn() {
     if (controller.mode !== "bot") return;
     if (gameState.currentPlayer !== 2) return;
 
+    const epoch = gameEpoch; // the game this turn belongs to
     setBotControlsDisabled(true);
     const turnNum = ++botTurnCounter;
     const botLabGame = botLabGameOf(gameState);
@@ -3447,11 +3475,11 @@ async function playBotTurn() {
         placement: null,
     };
     try {
-        await sleep(800); // small pause so the bot's move doesn't feel instant
+        await gameSleep(epoch, 800); // small pause so the bot's move doesn't feel instant
 
         let keepRolling = true;
         while (keepRolling) {
-            await botRoll();
+            await botRoll(epoch);
 
             const target = explainTarget(gameState, 2, botStrategy);
             const rollRecord = {
@@ -3483,20 +3511,20 @@ async function playBotTurn() {
             if (labSpeed) rollRecord.lab.call = labCall(gameState, 2, botStrategy);
             const callIndex = chooseCallToMake(gameState, 2, botStrategy);
             rollRecord.call = callIndex !== null && callIndex !== undefined ? (CALL_NAMES[callIndex] ?? callIndex) : null;
-            await applyBotCall(callIndex);
+            await applyBotCall(callIndex, epoch);
 
             // Give the player a moment to read the dice before the bot starts
             // choosing which ones to keep.
-            await sleep(700);
+            await gameSleep(epoch, 700);
             if (labSpeed) rollRecord.lab.lock = labLock(gameState, 2, botStrategy);
             const locked = chooseDiceToLock(gameState.dice.values, gameState, 2, botStrategy);
             rollRecord.lock = locked.map((l) => (l ? 1 : 0));
-            await applyBotLock(locked);
-            await sleep(800);
+            await applyBotLock(locked, epoch);
+            await gameSleep(epoch, 800);
             if (gameState.dice.locked.every(Boolean)) break; // keeping all five: nothing to roll
         }
 
-        await sleep(600);
+        await gameSleep(epoch, 600);
         const explanation = explainPlacement(gameState, 2, botStrategy, { passStreak: botPassStreak });
         botPassStreak = explanation.chosen ? 0 : botPassStreak + 1; // turns in a row without a piece down (the points bot may hold a five back, but not for ever)
         record.placement = {
@@ -3519,15 +3547,18 @@ async function playBotTurn() {
             placePiece("p" + coordinates);
         }
 
-        await sleep(1000);
+        await gameSleep(epoch, 1000);
+    } catch (e) {
+        if (e === STALE_GAME) return; // another game is on the table: this turn is not played, and nothing of it is touched
+        throw e;
     } finally {
-        setBotControlsDisabled(false);
+        if (epoch === gameEpoch) setBotControlsDisabled(false);
     }
     performEndTurn();
 }
 
 
-async function botRoll() {
+async function botRoll(epoch) {
     playRollSound();
     controller.dispatch({ type: "ROLL_DICE" });
     showCalls(); // the bot's call, if any, is now fixed
@@ -3544,7 +3575,7 @@ async function botRoll() {
         let rndValues = [0, 0, 0, 0, 0];
         for (let j = 0; j < 5; j++) rndValues[j] = rndNum(1, 6);
         renderDice(rndValues);
-        await sleep(120);
+        await gameSleep(epoch, 120);
     }
 
     renderDice(gameState.dice.values);
@@ -3555,7 +3586,7 @@ async function botRoll() {
 }
 
 
-async function applyBotLock(lockedArray) {
+async function applyBotLock(lockedArray, epoch) {
     for (let i = 0; i < 5; i++) {
         if (gameState.dice.locked[i] === lockedArray[i]) continue;
 
@@ -3569,11 +3600,11 @@ async function applyBotLock(lockedArray) {
         // Mirror a person clicking each die: update the game after every
         // individual choice, then pause briefly before considering the next.
         controller.dispatch({ type: "LOCK_DICE", locked: gameState.dice.locked.slice() });
-        await sleep(260);
+        await gameSleep(epoch, 260);
     }
 }
 
-async function applyBotCall(callIndex) {
+async function applyBotCall(callIndex, epoch) {
     // Only one call can be active at a time: check the chosen one (if any)
     // and uncheck everything else, mirroring the human ".call.selectable" handler.
     let changed = false;
@@ -3588,7 +3619,7 @@ async function applyBotCall(callIndex) {
     if (!changed) return;
 
     controller.dispatch({ type: "SELEC_CALL", called: gameState.called.slice() });
-    await sleep(300);
+    await gameSleep(epoch, 300);
 }
 
 
@@ -7341,6 +7372,7 @@ async function beginOnlineGame(snap) {
     pieceEnabled = true;
     possibleMovesLocal = Array.from({ length: 5 }, () => Array(5).fill(0));
 
+    gameEpoch++;
     gameState = snap.state;
     LOCAL_PLAYER = snap.seat;
     setGameMode(snap.mode);

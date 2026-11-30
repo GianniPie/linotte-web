@@ -12,6 +12,8 @@ import { fxHosts } from "../../core/background.js";
 // one a little later and slower.
 const SLICES = 6;
 const OVERLAP = 1.5; // px two slices share, so no hairline of the sky shows between them
+const PREPARE = 160; // ms the slices stand still over the layer before it gives way: they are drawn (and on the graphics card) by then, so no frame of the grass is missing
+const HOLD = "fx-hold"; // the id of a movement that, when the themes must stand still (sparks, end of game), is paused where it is instead of being brought to its end (themes/core/theme-core.js): a gust finished at once would snap the flowers upright
 const pictureSize = new Map(); // url -> natural size, once known
 function sizeOf(url) {
     if (pictureSize.has(url)) return pictureSize.get(url);
@@ -44,21 +46,25 @@ function grassGustOnce() {
         const size = url && sizeOf(url);
         if (!size) { el.animate(frames(1), { duration, delay: lag }); return; } // no picture size yet: the whole layer sways
         el.dataset.gusting = "1";
-        const W = el.clientWidth, H = el.clientHeight, drawn = (H * size.w) / size.h; // the picture, as `auto 100%` draws it
+        const cs = getComputedStyle(el);
+        const W = parseFloat(cs.width), H = parseFloat(cs.height), left0 = parseFloat(cs.left), drawn = (H * size.w) / size.h; // the picture, as `auto 100%` draws it (exact sizes: rounded ones would move the flowers when the layer gives way)
         const x0 = (W - drawn) / 2; // `center`: where one copy of it starts in the layer
         const anims = [], slices = [];
         for (let k = 0; k < SLICES; k++) {
             const from = (k * W) / SLICES - (k ? OVERLAP : 0), to = ((k + 1) * W) / SLICES + (k < SLICES - 1 ? OVERLAP : 0);
             const slice = el.cloneNode(false);
             slice.classList.add("sp-slice");
-            Object.assign(slice.style, { left: `${el.offsetLeft + from}px`, width: `${to - from}px`, backgroundPosition: `${x0 - from}px 100%` });
+            Object.assign(slice.style, { left: `${left0 + from}px`, width: `${to - from}px`, backgroundPosition: `${x0 - from}px 100%` });
             el.parentNode.insertBefore(slice, el.nextSibling);
             slices.push(slice);
             const order = way > 0 ? k : SLICES - 1 - k; // the wave runs the way of the lean
-            anims.push(slice.animate(frames(jitter(1, 0.12)), { duration, delay: lag + order * step, fill: "both" }));
+            const gone = slice.animate(frames(jitter(1, 0.12)), { duration, delay: PREPARE + lag + order * step, fill: "both" });
+            gone.id = HOLD;
+            anims.push(gone);
         }
         const total = lag + (SLICES - 1) * step + duration + 60;
-        const hide = el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: total }); // the layer itself waits behind its slices
+        const hide = el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: total, delay: PREPARE }); // the layer itself waits behind its slices
+        hide.id = HOLD;
         Promise.all([...anims.map((x) => x.finished), hide.finished]).catch(() => {}).finally(() => { slices.forEach((x) => x.remove()); delete el.dataset.gusting; });
     });
 }

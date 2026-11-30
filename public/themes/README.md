@@ -118,7 +118,7 @@ main theme's), so the day one changes nothing has to be remembered:
    home opens over it, and for as long as the sparks of a line are on screen (`setGameEffects`, told by `shared/fairyTrail.js`), the
    moving layers of the sky, the board and the pieces stop: what never ends (clouds drifting, rain falling) is paused where it is, and
    what comes and goes (a bolt, a glint, a petal, a flipper) is brought to its end at once, so that nothing stays half way (a bolt
-   would hold the sky white). The timers start nothing (`ctx.every`, `motionAllowed`), and a layer a stray timer makes meanwhile is
+   would hold the sky white; a movement that must not snap, such as the Spring gust that leans the grass, is given the animation `id` `"fx-hold"` and is paused where it is instead). The timers start nothing (`ctx.every`, `motionAllowed`), and a layer a stray timer makes meanwhile is
    treated the same as it appears. What is not a layer the theme made but is still moved by it (a board tile that slips) carries
    `data-fx-live` while it moves, so that the rule reaches it; a delayed call that starts a movement on its own (`setTimeout`) asks
    `motionAllowed()` from `core/theme-core.js` first. The sparks, the shake of the board and the

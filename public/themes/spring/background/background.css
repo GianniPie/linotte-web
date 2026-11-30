@@ -48,6 +48,7 @@ body.ink-spring {
   background-position: center bottom;
   background-repeat: repeat-x;
   transform-origin: 50% 100%;
+  will-change: transform; /* a layer of its own all the time (it leans in a gust): becoming one, and ceasing to be one, at every gust made the screen blink */
 }
 
 .sp-grass-back { height: 21%; background-image: url("grass-back.svg"); }
