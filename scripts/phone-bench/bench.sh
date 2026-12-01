@@ -3,7 +3,8 @@
 #   scripts/phone-bench/bench.sh <background id> <board id> <piece id> <dice id> <home|menu|game> <tag>
 # e.g.  bench.sh coderain:rain coderain:board coderain:pill coderain:dice game cr_game
 # Environment: ADB (default: adb), PY (a Python with numpy and imageio-ffmpeg: see README.md), SECS (default 45), FX (true|false: the
-# effects switch), NOTAP (set it to skip the taps on the dice in a game). Needs `npm run dev` running on this Mac.
+# effects switch), NOTAP (set it to skip the taps on the dice in a game), SPARKS (set it: the sparks of a line every 4 s instead of the taps; HOLD=1 adds
+# the old rule, the fire standing still during them). Needs `npm run dev` running on this Mac.
 # It prints one line: "<tag> | strong: N strong of M | chrome cpu% | gl mem | by area".
 cd "$(dirname "$0")"
 BG=$1; BS=$2; PC=$3; DF=$4; SCREEN=$5; TAG=$6
@@ -21,7 +22,8 @@ $A shell rm -f /sdcard/bench.mp4
 $A shell screenrecord --bit-rate 8000000 --time-limit $SECS /sdcard/bench.mp4 &
 ( $A shell top -b -n 4 -d $((SECS/3)) -m 12 > out/top_$TAG.txt ) &
 sleep 2
-if [ "$SCREEN" = game ] && [ -z "$NOTAP" ]; then sed "s/__MS__/$((SECS*1000-8000))/" tap.js > out/tap_run.js; node cdp.mjs out/tap_run.js >/dev/null 2>&1; fi
+if [ "$SCREEN" = game ] && [ -n "$SPARKS" ]; then sed "s/__MS__/$((SECS*1000-8000))/; s/__HOLD__/${HOLD:-0}/" sparks.js > out/sparks_run.js; node cdp.mjs out/sparks_run.js >/dev/null 2>&1
+elif [ "$SCREEN" = game ] && [ -z "$NOTAP" ]; then sed "s/__MS__/$((SECS*1000-8000))/" tap.js > out/tap_run.js; node cdp.mjs out/tap_run.js >/dev/null 2>&1; fi
 wait
 $A shell dumpsys meminfo com.android.chrome 2>/dev/null | grep -E "Graphics|GL mtrack|Gfx|TOTAL PSS|TOTAL:" | head -6 > out/mem_$TAG.txt
 $A pull /sdcard/bench.mp4 out/$TAG.mp4 >/dev/null 2>&1

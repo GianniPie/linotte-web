@@ -90,7 +90,7 @@ main theme's), so the day one changes nothing has to be remembered:
 6. **Only transform and opacity** are animated. Layers are small.
    *(One accepted exception, the owner's, 2026-12-01: a picture that animates by itself, an animated GIF or WebP, as one small layer when the smoothness is worth it
    (Pixel Camp's camp fire). It cannot be paused from CSS, so the core handles it: the layer carries the class `fx-anim` and gives `--fx-still` (the picture to show
-   instead) on its rule; `core/core.css` shows that still while the effects are off (rule 4) and while a game is over or the sparks play (rule 9). `test/check-themes.js`
+   instead) on its rule; `core/core.css` shows that still while the effects are off (rule 4) and while a game is over (rule 9: `body.fx-over`; it keeps going during the sparks, the owner's choice). `test/check-themes.js`
    fails a theme that marks a layer `fx-anim` without `--fx-still`. Measure it on the phone first: the layer is painted again at every picture.)*
    **What the player sees above a sky is always a layer of its own** (`will-change: transform`, idle too): the dice, the
    pieces, ROLL and DONE, the board, the home's blocks, the menu's header. The effects of a sky (a bolt, a petal, a glint)

@@ -3,8 +3,8 @@
    (themes/README.md, "The ink"), even what it keeps as the default. */
 body.ink-pixel {
   --ink: #241a62;
-  --ink-bg: #fff4dc;
-  --ink-bg-soft: rgba(255, 244, 220, .78);
+  --ink-bg: #f8ecf8;
+  --ink-bg-soft: rgba(248, 236, 248, .78);
   --ink-bg-shadow: .0625em .0625em 0 rgba(21, 15, 64, .85);
   --zone-bg: rgba(21, 15, 64, .78);
   --zone-border: rgba(255, 233, 168, .8);
@@ -13,8 +13,8 @@ body.ink-pixel {
   --result-icon-on: #ffffff;
   --call-on-border: #ffe9a8;
   /* the profile pill on the home: pale and mostly solid, so the sky does not show through its text */
-  --pill-bg: rgba(255, 244, 220, .9);
-  --guest-bg: rgba(255, 244, 220, .55);
+  --pill-bg: rgba(248, 236, 248, .9);
+  --guest-bg: rgba(248, 236, 248, .55);
   --guest-ink: rgba(36, 26, 98, .95);
   --guest-line: rgba(36, 26, 98, .45);
 }
@@ -25,7 +25,7 @@ body.ink-pixel .result {
   backdrop-filter: none;
 }
 
-/* The layers are pictures of big pixels, drawn without smoothing, and each as wide as the screen: the sky's layers (stars, clouds) hang from
+/* The layers are pictures of big pixels, drawn without smoothing, and each as wide as the screen: the sky's layer (the clouds) hangs from
    its top, the scenery, the fireflies and the fire stand on its bottom. So a window of another shape moves neither the pale top
    (which the dark icons need) nor the fire: only what lies between changes. The sky itself is a picture that keeps its top (background.svg).
    Every layer is a layer of its own all the time (will-change, themes/README.md rule 6). */
@@ -48,17 +48,73 @@ body.ink-pixel .result {
   aspect-ratio: 180 / 120;
 }
 
+/* the scenery is the owner's picture of the camp (180 x 179 big pixels, make-pixel.py), a little wider than the screen (108%) and sunk below its bottom, so that
+   the picture's own fire (painted out of it) is where the fire GIF is: the flames' middle on the GIF's, the logs on the bottom of the screen. */
+.px-scenery,
+.px-glow {
+  left: -7.21%;
+  width: 108%;
+  aspect-ratio: 180 / 179;
+  bottom: -24.54vw;
+}
+
 .px-scenery { background-image: url("scenery.png"); }
 
-/* the stars: two sets; one shines while the other dims */
-.px-stars-a { background-image: url("stars-a.png"); animation: px-twinkle 2.6s steps(1) infinite; }
-.px-stars-b { background-image: url("stars-b.png"); animation: px-twinkle 2.6s steps(1) infinite -1.3s; }
+/* the fire's light on the things round it: the lit shapes of the picture itself (the warm faces of the pines, the tent, the rocks, the logs), brightened, in
+   two layers. (a), the near shapes, wavers all the time and widely, from nearly dark to full: a slow drift with ripples on it, never the same within 13.8 s.
+   (b), the far shapes, is dark and flares up like a crackle (up, a dip, up again, out) at the two highest peaks of (a), the highest one full and the second at
+   60%. Both loops are 13.8 s and start together, so b's flares fall on a's peaks. The keyframes are made by scripts/pixel-bake/glow-keyframes.py (linear
+   steps between a keyframe every 100 ms: an ease at each keyframe made it stop and start, the "scatti"). */
+.px-glow-a { background-image: url("glow-a.png"); animation: px-glow-a 13.8s linear infinite; }
+.px-glow-b { background-image: url("glow-b.png"); animation: px-glow-b 13.8s linear -9.7s infinite; }
 
-@keyframes px-twinkle {
-  0% { opacity: 1; }
-  50% { opacity: 0; }
-  100% { opacity: 1; }
+/* GLOW KEYFRAMES (made by scripts/pixel-bake/glow-keyframes.py: do not edit by hand) */
+@keyframes px-glow-a {
+  0.00% { opacity: 0.904; } 0.72% { opacity: 0.868; } 1.45% { opacity: 0.847; } 2.17% { opacity: 0.852; } 2.90% { opacity: 0.818; }
+  3.62% { opacity: 0.727; } 4.35% { opacity: 0.672; } 5.07% { opacity: 0.729; } 5.80% { opacity: 0.822; } 6.52% { opacity: 0.789; }
+  7.25% { opacity: 0.588; } 7.97% { opacity: 0.362; } 8.70% { opacity: 0.266; } 9.42% { opacity: 0.305; } 10.14% { opacity: 0.382; }
+  10.87% { opacity: 0.450; } 11.59% { opacity: 0.550; } 12.32% { opacity: 0.687; } 13.04% { opacity: 0.779; } 13.77% { opacity: 0.766; }
+  14.49% { opacity: 0.720; } 15.22% { opacity: 0.754; } 15.94% { opacity: 0.854; } 16.67% { opacity: 0.873; } 17.39% { opacity: 0.718; }
+  18.12% { opacity: 0.484; } 18.84% { opacity: 0.341; } 19.57% { opacity: 0.343; } 20.29% { opacity: 0.411; } 21.01% { opacity: 0.477; }
+  21.74% { opacity: 0.564; } 22.46% { opacity: 0.690; } 23.19% { opacity: 0.783; } 23.91% { opacity: 0.762; } 24.64% { opacity: 0.677; }
+  25.36% { opacity: 0.669; } 26.09% { opacity: 0.792; } 26.81% { opacity: 0.928; } 27.54% { opacity: 0.936; } 28.26% { opacity: 0.834; }
+  28.99% { opacity: 0.765; } 29.71% { opacity: 0.805; } 30.43% { opacity: 0.890; } 31.16% { opacity: 0.936; } 31.88% { opacity: 0.946; }
+  32.61% { opacity: 0.958; } 33.33% { opacity: 0.929; } 34.06% { opacity: 0.771; } 34.78% { opacity: 0.512; } 35.51% { opacity: 0.310; }
+  36.23% { opacity: 0.288; } 36.96% { opacity: 0.383; } 37.68% { opacity: 0.438; } 38.41% { opacity: 0.398; } 39.13% { opacity: 0.362; }
+  39.86% { opacity: 0.419; } 40.58% { opacity: 0.532; } 41.30% { opacity: 0.608; } 42.03% { opacity: 0.636; } 42.75% { opacity: 0.665; }
+  43.48% { opacity: 0.676; } 44.20% { opacity: 0.575; } 44.93% { opacity: 0.340; } 45.65% { opacity: 0.109; } 46.38% { opacity: 0.050; }
+  47.10% { opacity: 0.134; } 47.83% { opacity: 0.230; } 48.55% { opacity: 0.219; } 49.28% { opacity: 0.153; } 50.00% { opacity: 0.136; }
+  50.72% { opacity: 0.172; } 51.45% { opacity: 0.193; } 52.17% { opacity: 0.188; } 52.90% { opacity: 0.222; } 53.62% { opacity: 0.313; }
+  54.35% { opacity: 0.368; } 55.07% { opacity: 0.311; } 55.80% { opacity: 0.218; } 56.52% { opacity: 0.251; } 57.25% { opacity: 0.452; }
+  57.97% { opacity: 0.678; } 58.70% { opacity: 0.774; } 59.42% { opacity: 0.735; } 60.14% { opacity: 0.658; } 60.87% { opacity: 0.590; }
+  61.59% { opacity: 0.490; } 62.32% { opacity: 0.353; } 63.04% { opacity: 0.261; } 63.77% { opacity: 0.274; } 64.49% { opacity: 0.320; }
+  65.22% { opacity: 0.286; } 65.94% { opacity: 0.186; } 66.67% { opacity: 0.167; } 67.39% { opacity: 0.322; } 68.12% { opacity: 0.556; }
+  68.84% { opacity: 0.699; } 69.57% { opacity: 0.697; } 70.29% { opacity: 0.629; } 71.01% { opacity: 0.563; } 71.74% { opacity: 0.476; }
+  72.46% { opacity: 0.350; } 73.19% { opacity: 0.257; } 73.91% { opacity: 0.278; } 74.64% { opacity: 0.363; } 75.36% { opacity: 0.371; }
+  76.09% { opacity: 0.248; } 76.81% { opacity: 0.112; } 77.54% { opacity: 0.104; } 78.26% { opacity: 0.206; } 78.99% { opacity: 0.275; }
+  79.71% { opacity: 0.235; } 80.43% { opacity: 0.150; } 81.16% { opacity: 0.104; } 81.88% { opacity: 0.094; } 82.61% { opacity: 0.082; }
+  83.33% { opacity: 0.111; } 84.06% { opacity: 0.269; } 84.78% { opacity: 0.528; } 85.51% { opacity: 0.730; } 86.23% { opacity: 0.752; }
+  86.96% { opacity: 0.657; } 87.68% { opacity: 0.602; } 88.41% { opacity: 0.642; } 89.13% { opacity: 0.678; } 89.86% { opacity: 0.621; }
+  90.58% { opacity: 0.508; } 91.30% { opacity: 0.432; } 92.03% { opacity: 0.404; } 92.75% { opacity: 0.375; } 93.48% { opacity: 0.364; }
+  94.20% { opacity: 0.465; } 94.93% { opacity: 0.700; } 95.65% { opacity: 0.931; } 96.38% { opacity: 0.998; } 97.10% { opacity: 0.906; }
+  97.83% { opacity: 0.810; } 98.55% { opacity: 0.821; } 99.28% { opacity: 0.887; } 100.00% { opacity: 0.904; }
 }
+
+@keyframes px-glow-b {
+  0% { opacity: 0; }
+  1.09% { opacity: 0; }
+  2.90% { opacity: 0.6; }
+  4.06% { opacity: 0.21; }
+  5.07% { opacity: 0.51; }
+  11.59% { opacity: 0; }
+  64.86% { opacity: 0; }
+  66.67% { opacity: 1; }
+  67.83% { opacity: 0.35; }
+  68.84% { opacity: 0.85; }
+  75.36% { opacity: 0; }
+  100% { opacity: 0; }
+}
+/* GLOW KEYFRAMES END (a's highest peaks at 13.3 s and 4.5 s of 13.8 s; b's delay -9.7 s) */
 
 /* the clouds: a strip as wide as the screen, twice, that slides by one screen a pixel at a time and starts again */
 .px-clouds {
@@ -93,14 +149,14 @@ body.ink-pixel .result {
   to { transform: translate3d(1.2%, -.7%, 0); }
 }
 
-/* the camp fire: one animated picture (fire.gif: 45 pictures, 15 a second, of the pixelfx campfire's 3 s loop, made by make-pixel.py from
+/* the camp fire: one animated picture (fire.webp, lossless with its true transparency, on trial against fire.gif: 45 pictures, 15 a second, of the pixelfx campfire's 3 s loop, made by make-pixel.py from
    scripts/pixel-bake/bake.mjs), 103 x 93 big pixels, standing on the bottom of the screen where the scenery's logs would be. A picture that moves by
    itself cannot be paused from CSS: its layer carries .fx-anim (index.js) and --fx-still, and the core shows the still (fire-still.png) instead while the
-   effects are off or the game is over (core.css, rules 4 and 9). The owner chose a GIF for the fire's smoothness (one small layer). */
+   effects are off or the game is over, not during the sparks (core.css, rules 4 and 9). The owner chose a GIF for the fire's smoothness (one small layer). */
 .px-fire {
   left: 21.6667%;
   width: 57.2222%;
   aspect-ratio: 103 / 93;
-  background-image: url("fire.gif");
+  background-image: url("fire.webp");
   --fx-still: url("/themes/pixel/background/fire-still.png");
 }

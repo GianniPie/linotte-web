@@ -54,6 +54,7 @@ function freezeIn(root) {
 }
 
 function syncHold() {
+    flag("fx-over", gameOver && !state.covered); // (an animated picture, .fx-anim, stands still for this one only: it keeps going during the sparks)
     const want = (gameOver || effects) && !state.covered;
     if (want === state.held) return;
     state.held = want;

@@ -158,7 +158,7 @@ How a theme made of big pixels fits the system (what was learned making `pixel/`
   glow, which a GIF cannot hold as half-transparent, is a dither (pixel art's own way; the pixels that stay take the colour they would have over the sky).
   An animated WebP (the soft glow kept) was tried too: 411 KB for the same pictures, the owner liked both. **A picture that moves by itself cannot be paused
   from CSS**, so the core handles it (`core/core.css`): put the class `fx-anim` on the layer (in `layers`) and `--fx-still: url("/themes/<id>/...")` (an absolute
-  path) on its rule, and the core shows that still while the effects are off (rule 4) and while a game is over or the sparks play (rule 9); the test fails a
+  path) on its rule, and the core shows that still while the effects are off (rule 4) and while a game is over (rule 9; it keeps going during the sparks); the test fails a
   theme that has `fx-anim` and no `--fx-still`. Still to do: measure it on the phone (CPU, graphics memory, dropouts). A drifting layer (clouds) is twice the
   screen wide with `background-size: 50% 100%` and slides by half of itself in `steps(<pixels>)`.
 - **A piece with an effect hides its own drawing** (`pfx-on`) and its layers draw the whole piece: give it a still layer too, and only list the pieces

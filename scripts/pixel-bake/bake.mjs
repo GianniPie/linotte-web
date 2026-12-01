@@ -55,10 +55,10 @@ for (let k = 0; k < CAMP.frames; k++) {
 // without its floor shadow and halo (a piece has none: it must fill its frame) and with its bob cancelled (a piece does not move about in its tile:
 // the effect is drawn at the height that makes up for it). Only the pixels that are nearly opaque and inside `inside` are kept.
 const N = 24, hex2 = (n) => n.toString(16).padStart(2, "0");
-function bakePiece({ name, mod, palette, size, x, y, bob = 0, inside, margin = 0 }) {
-  const picture = (k) => {
+function bakePiece({ name, mod, palette, size, x, y, bob = 0, inside, margin = 0, rest = false }) {
+  const picture = (k, o = {}) => {
     const frame = createFrame(size[0], size[1]);
-    const fx = createFx(mod, { x, y: y + bob * Math.sin((k / N) * 2 * Math.PI), palette: PAL[palette] });
+    const fx = createFx(mod, { x, y: y + bob * Math.sin((k / N) * 2 * Math.PI), palette: PAL[palette], ...o });
     fx.update((k / N) * mod.meta.duration);
     fx.draw(frame, "front");
     const rgba = new Uint8ClampedArray(size[0] * size[1] * 4);
@@ -98,6 +98,7 @@ function bakePiece({ name, mod, palette, size, x, y, bob = 0, inside, margin = 0
   const white = all.map((px) => px.filter((p) => p.r > 235 && p.g > 235 && p.b > 235).length);
   const first = all.map((_, k) => k).filter((k) => long[k] === Math.max(...long)).sort((m, n) => white[m] - white[n])[0];
   all.push(...all.splice(0, first));
+  if (rest) all[0] = picture(0, { rest: true }); // the piece at rest (the still and the first picture of the sheet) has no sparkle: they come in as it plays
   const bodies = all.map(bodyOf);
   all[0] = all[0].filter((p) => bodies[0].keys.has(p.y * 1000 + p.x) || (p.a < 255 && [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => bodies[0].keys.has((p.y + dy) * 1000 + p.x + dx)))));
   // the frame every picture of the piece shares (themes/README.md, rule 10): a square, a whole number of pixels, centred on the piece's body (its place
@@ -122,6 +123,6 @@ function bakePiece({ name, mod, palette, size, x, y, bob = 0, inside, margin = 0
   console.log(`${name}: ${N} pictures, frame ${S} x ${S}, sheet cell ${C} x ${C}${margin ? ` (inset: calc(10% - 80% * ${margin} / ${S}) in piece.css)` : ""}`);
 }
 const circle = (cx, cy, r) => (x, y) => Math.hypot(x - cx, y - cy) <= r;
-bakePiece({ name: "gem", mod: gemMagic, palette: "leaf", size: [64, 64], x: 32, y: 56, inside: circle(32, 37, 17), margin: 5 });
+bakePiece({ name: "gem", mod: gemMagic, palette: "leaf", size: [64, 64], x: 32, y: 56, inside: circle(32, 37, 17), margin: 5, rest: true });
 bakePiece({ name: "coin", mod: coinPlain, palette: "gold", size: [56, 56], x: 28, y: 48, inside: circle(28, 31, 11) });
 bakePiece({ name: "potion", mod: potion, palette: "arcane", size: [56, 72], x: 28, y: 64, bob: 1.4, inside: (x, y) => x >= 17 && x < 39 && y >= 29 && y < 56 });

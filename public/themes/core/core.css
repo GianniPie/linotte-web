@@ -89,10 +89,11 @@ body.fx-off .bg-fx > i {
 }
 
 /* A picture that animates by itself (an animated GIF or WebP) cannot be paused from CSS, so a layer that is one carries .fx-anim and says in
-   --fx-still which picture to show instead: it is shown while the effects are off (the same as above) and while a game is over or the
-   sparks of a line play (body.fx-held, rule 9). A theme gets this by putting .fx-anim on the layer and --fx-still on its rule. */
+   --fx-still which picture to show instead: it is shown while the effects are off (the same as above) and while a game is over
+   (body.fx-over, rule 9). It keeps going during the sparks of a line (the owner's choice, 2026-12-01: its stop there was long and
+   noticeable). A theme gets this by putting .fx-anim on the layer and --fx-still on its rule. */
 body.fx-off .fx-anim,
-body.fx-held .fx-anim {
+body.fx-over .fx-anim {
   background-image: var(--fx-still);
 }
 

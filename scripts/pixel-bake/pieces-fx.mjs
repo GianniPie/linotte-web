@@ -14,6 +14,7 @@ export const gemMagic = {
   draw(p, t, o) {
     const C = fit(o.palette, 8), T = this.meta.duration, y = -HOVER_GEM;
     drawGem(LG, p, GEM, 0, y, 0.45, C, { tilt: 0.22 });
+    if (o.rest) return; // at rest: the gem alone, not a sparkle (the owner: no little sparkle on the gem while it stands still)
     for (let i = 0; i < 8; i++) { // (the sparkles of gem-spin.js: eight, one after another, each for 0.4 s)
       const life = 0.4, age = (((t - (i / 8) * T - rand(i, o.seed, 3) * 0.1) % T) + T) % T;
       if (age > life) continue;
