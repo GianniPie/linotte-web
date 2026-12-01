@@ -1,0 +1,106 @@
+/* A pale morning at the top (the game's dark icons and the "vs" sit on it), deep violet below: light texts on the violet, a deep violet
+   ink on the panels, the combinations in boxes of dark glass with cream signs. Every theme declares the whole set of its ink
+   (themes/README.md, "The ink"), even what it keeps as the default. */
+body.ink-pixel {
+  --ink: #241a62;
+  --ink-bg: #fff4dc;
+  --ink-bg-soft: rgba(255, 244, 220, .78);
+  --ink-bg-shadow: .0625em .0625em 0 rgba(21, 15, 64, .85);
+  --zone-bg: rgba(21, 15, 64, .78);
+  --zone-border: rgba(255, 233, 168, .8);
+  --result-on: #e84a9a;
+  --result-icon: #ffe9a8;
+  --result-icon-on: #ffffff;
+  --call-on-border: #ffe9a8;
+  /* the profile pill on the home: pale and mostly solid, so the sky does not show through its text */
+  --pill-bg: rgba(255, 244, 220, .9);
+  --guest-bg: rgba(255, 244, 220, .55);
+  --guest-ink: rgba(36, 26, 98, .95);
+  --guest-line: rgba(36, 26, 98, .45);
+}
+
+/* Under a moving sky the blur would be worked out again at every frame, for nothing. */
+body.ink-pixel .result {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The layers are pictures of big pixels, drawn without smoothing, and each as wide as the screen: the sky's layers (stars, clouds) hang from
+   its top, the scenery, the fireflies and the fire stand on its bottom. So a window of another shape moves neither the pale top
+   (which the dark icons need) nor the fire: only what lies between changes. The sky itself is a picture that keeps its top (background.svg).
+   Every layer is a layer of its own all the time (will-change, themes/README.md rule 6). */
+.px-img {
+  left: 0;
+  width: 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  will-change: transform;
+}
+
+.px-top {
+  top: 0;
+  aspect-ratio: 180 / 390;
+}
+
+.px-bottom {
+  bottom: 0;
+  aspect-ratio: 180 / 120;
+}
+
+.px-scenery { background-image: url("scenery.png"); }
+
+/* the stars: two sets; one shines while the other dims */
+.px-stars-a { background-image: url("stars-a.png"); animation: px-twinkle 2.6s steps(1) infinite; }
+.px-stars-b { background-image: url("stars-b.png"); animation: px-twinkle 2.6s steps(1) infinite -1.3s; }
+
+@keyframes px-twinkle {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* the clouds: a strip as wide as the screen, twice, that slides by one screen a pixel at a time and starts again */
+.px-clouds {
+  top: 0;
+  width: 200%;
+  aspect-ratio: 360 / 390;
+  background-image: url("clouds.png");
+  background-repeat: repeat-x;
+  background-size: 50% 100%;
+  animation: px-drift 160s steps(180) infinite;
+}
+
+@keyframes px-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* the fireflies: each set blinks and wanders a pixel or two */
+.px-flies-a { background-image: url("flies-a.png"); animation: px-blink 3.2s steps(1) infinite, px-wander 9s steps(6) infinite alternate; }
+.px-flies-b { background-image: url("flies-b.png"); animation: px-blink 3.2s steps(1) infinite -1.6s, px-wander 11s steps(6) infinite alternate -4s; }
+
+@keyframes px-blink {
+  0% { opacity: 1; }
+  35% { opacity: .25; }
+  60% { opacity: 1; }
+  80% { opacity: .5; }
+  100% { opacity: 1; }
+}
+
+@keyframes px-wander {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(1.2%, -.7%, 0); }
+}
+
+/* the camp fire: one animated picture (fire.gif: 45 pictures, 15 a second, of the pixelfx campfire's 3 s loop, made by make-pixel.py from
+   scripts/pixel-bake/bake.mjs), 103 x 93 big pixels, standing on the bottom of the screen where the scenery's logs would be. A picture that moves by
+   itself cannot be paused from CSS: its layer carries .fx-anim (index.js) and --fx-still, and the core shows the still (fire-still.png) instead while the
+   effects are off or the game is over (core.css, rules 4 and 9). The owner chose a GIF for the fire's smoothness (one small layer). */
+.px-fire {
+  left: 21.6667%;
+  width: 57.2222%;
+  aspect-ratio: 103 / 93;
+  background-image: url("fire.gif");
+  --fx-still: url("/themes/pixel/background/fire-still.png");
+}

@@ -1,0 +1,5 @@
+/* The Pixel Camp dice are cream blocks with dark pips: their shadow on the table is a hard, dark one (body.dice-pixel, set when they are
+   the dice on the table). */
+body.dice-pixel .die.black-shadow:not(.selected)::before {
+  box-shadow: rgba(8, 4, 32, .5) .1875em .3125em 0 calc(.125em + var(--die-gap));
+}

@@ -20,7 +20,7 @@ public/themes/
     styles.js            adds every theme's CSS (its manifest's `styles`) to the page
   registry.js          the themes with their code, loaded from the list (browser only)
   manifests.js         the themes as plain data, loaded from the list (the server reads it too: no DOM in there)
-  <id>/                one folder per theme: classic (the main one, free), storm, spring, ice, coderain
+  <id>/                one folder per theme: classic (the main one, free), storm, spring, ice, coderain, pixel
     manifest.js          plain data: id, prefix, styles, texts, and the options of each element (id, drawings, name, colour, level that opens it)
     index.js             the manifest plus the code of what moves, by the option it belongs to
     files.json           the list of the theme's files (written by `npm run themes:files`): the service worker keeps them for offline play
@@ -49,7 +49,7 @@ it is a small plain object; what the theme only says (file names, option ids, a 
 | **background** | `background/` | `ink` (the text colour set, CSS `body.ink-<id>`), `layers` (the moving layers over the still picture, bottom to top, classes whose CSS is in `background.css`), `start(ctx)` (what is played now and then on it; `ctx.every(min, max, fn)`), `stop()`. The still picture is `background.svg`, its preview `preview.png` |
 | **board** | `board/` | `skin` (the board's name, CSS `body.board-<id>`), `mount(ctx)` (builds its layers over the tiles: `ctx.grid`, `ctx.layer()`, `ctx.every()`, `ctx.table()`), `unmount()`, `onPlace(row, col)` (a piece landed), `onRedraw()` (the board was drawn again). Its CSS is `board.css` |
 | **dice** | `dice/` | `sprite` (the picture of the faces), `preview`, `radius` (the corner, in % of the side), all in `manifest.js`; `dice.css` for what the dice change around them (the Ice shadow) |
-| **piece** | `piece/` | `file` (the drawing of a piece of the theme, in this folder; any name, it need not say the colour or a number), `color` (`"#rrggbb"`, the piece's colour, read by the server and the players' boxes), `fx` (what it does now and then: `layers`, `every` seconds, `play(layers)`). A theme may have several pieces (one option each in `manifest.js`, each with its own `fx`; Code Rain has three: its `piece/index.js` gives the list). Its CSS is `piece.css` |
+| **piece** | `piece/` | `file` (the drawing of a piece of the theme, in this folder; any name, it need not say the colour or a number), `color` (`"#rrggbb"`, the piece's colour, read by the server and the players' boxes), `fx` (what it does now and then: `layers`, `every` seconds, `play(layers)`). **A theme has three pieces** (the main theme, the free one, is the only exception: `test/check-looks.js` checks), one option each in `manifest.js`, each with its own `fx` if it moves (Code Rain's `piece/index.js` gives the list); a piece that moves keeps to two layers (its still and one more: `core/core.css`). Its CSS is `piece.css` |
 
 ## The ink
 
@@ -88,6 +88,10 @@ main theme's), so the day one changes nothing has to be remembered:
 4. **Effects off** (`body.fx-off`): `ctx.every()` never fires and the CSS animations stop; the still drawings stay.
 5. **One copy of the sky is drawn**: the one on top (`.bg-fx.live`).
 6. **Only transform and opacity** are animated. Layers are small.
+   *(One accepted exception, the owner's, 2026-12-01: a picture that animates by itself, an animated GIF or WebP, as one small layer when the smoothness is worth it
+   (Pixel Camp's camp fire). It cannot be paused from CSS, so the core handles it: the layer carries the class `fx-anim` and gives `--fx-still` (the picture to show
+   instead) on its rule; `core/core.css` shows that still while the effects are off (rule 4) and while a game is over or the sparks play (rule 9). `test/check-themes.js`
+   fails a theme that marks a layer `fx-anim` without `--fx-still`. Measure it on the phone first: the layer is painted again at every picture.)*
    **What the player sees above a sky is always a layer of its own** (`will-change: transform`, idle too): the dice, the
    pieces, ROLL and DONE, the board, the home's blocks, the menu's header. The effects of a sky (a bolt, a petal, a glint)
    come and go as layers, and each time the page's layers change the browser may paint again what lies over them: on a phone
@@ -103,7 +107,7 @@ main theme's), so the day one changes nothing has to be remembered:
    look for frames where something vanishes for one (the tools: a screen recording and a frame-to-frame difference; a
    dropout shows as a whole block of the screen that differs from the frame before and the frame after, which are alike).
 7. **CSS class names and animation names are global, so every theme has a prefix of its own** (`prefix` in its `manifest.js`: `st` Storm,
-   `sp` Spring, `ic` Ice, `cr` Code Rain, `cl` the main theme). A plain name such as `.fx-top` that two themes both use made the one
+   `sp` Spring, `ic` Ice, `cr` Code Rain, `px` Pixel Camp, `cl` the main theme). A plain name such as `.fx-top` that two themes both use made the one
    loaded last restyle the other's sky (Code Rain's glow once showed over the Storm sky). Two things can happen to a name in a theme:
    - **the theme makes it** (a layer of its sky, board or pieces, an element it creates in code, an animation): it starts with the
      theme's prefix (`st-glow`, `sp-grass`, `ic-flip-l`, `cr-rain`, `sp-fly-flap`);
@@ -165,6 +169,11 @@ Everything of a theme is in its folder (the first line of each folder is the one
   `ice/background/make-ice.py` (change the script, run it, never edit the numbers in the pictures). The same for Code Rain:
   `coderain/background/make-coderain.py` (the falling code and its glyphs), `coderain/dice/make-dice.py` (the dice), `coderain/piece/make-pieces.py` (the terminal and the spoon; the pill is by hand) and
   `coderain/make-previews.py` (the three previews).
+- `pixel/` (Pixel Camp, all pixel art): drawn by `pixel/make-pixel.py` (the sky and its layers, the dice, the previews); its camp fire and its three pieces (a gem, a
+  potion and a coin)
+  are pixelfx effects (MIT) baked by `scripts/pixel-bake/bake.mjs` (the fire ends as an animated GIF), with `pixel/LICENSE-pixelfx.txt`. The sky is a picture of 180 x 390 big pixels that keeps its
+  top; its layers hang from the top or stand on the bottom, sized by the screen's width (see CREATING-A-THEME.md, "Pixel art").
+- `scripts/piece-card/` (not part of the app): the page that presents pieces, with their size measured against the classic ones and a play button (`npm run piece-card`, CREATING-A-THEME.md, "Pieces").
 - `core/theme-core.js`: the state (reduced, covered, flipping), `scope()` (timers, layers, animations), `startFlip()`.
 - `core/motion.js`: whether things may move at all (the player's switch, a low battery, the phone's "reduce motion").
 - `core/theme-host.js`: what the app asks of the themes (show this background, show this board, a piece landed).

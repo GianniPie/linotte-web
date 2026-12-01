@@ -28,6 +28,9 @@ for (const kind of ["background", "board", "dice", "piece"]) {
   assert.equal(lookToWire(kind, -1), -1);
 }
 
+// a theme (the main one apart, which has the plain pieces) has three pieces
+for (const theme of ALL_THEMES) if (!theme.free) assert.equal(theme.piece.length, 3, `${theme.id}: a theme has three pieces (it has ${theme.piece.length})`);
+
 // a piece's colour is in its manifest: "#rrggbb"
 for (const theme of ALL_THEMES) for (const o of theme.piece) assert.match(o.color, /^#[0-9a-f]{6}$/, `${o.id} needs a colour like "#3d6df0"`);
 for (let i = 0; i < pieces.length; i++) assert.match(pieceColor(i), /^#[0-9a-f]{6}$/);

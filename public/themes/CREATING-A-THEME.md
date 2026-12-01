@@ -44,11 +44,24 @@ before starting. Code Rain (`coderain/`) is the most recent and complete example
 
 ## 2. Pieces
 
+- **Present every piece with the piece card** (the standard, the owner's decision of 2026-12-01): `npm run piece-card`, then open
+  `http://localhost:3120/piece-card/?theme=<id>` (the pane's `preview_start` "piece-card" does the same). It uses the app's own modules, so a piece is shown
+  with its real drawing, its real layers and its real movement: in a tile, inside the dashed square that is 80% of it (what the game gives a piece), big and
+  small, after the three plain classic pieces, with the **measured size** of its drawing against theirs (the classic ones fill the square: about 100%) and a
+  ▶ button for its movement (an animation starts only when asked). A piece of any theme, classic included, can be added at the bottom to be put next to
+  another (`?piece=<id>,<id>` too). Show the card in the pane, with the new pieces on it, before saying a piece is done; if the card says a piece is smaller
+  than the classic ones by more than 5 points, fix its frame (rule 10).
+- **A theme has three pieces** (the main theme, which is the free one with the plain pieces, is the only exception). Every theme has exactly three, with
+  three different colours so that two players can tell them apart; `npm test` (`test/check-looks.js`) fails a theme that has another number. Make three
+  that go well together and have each its own small movement or none.
+- **Keep a moving piece to two layers** (its still and one more): `core/core.css` counts on "two small layers per piece, a few MB in all" and a game has up
+  to twenty pieces on the board. A piece that turns or plays a short animation puts its pictures side by side in one sheet and moves along it
+  (`pixel/piece/index.js`); one layer per picture is 13 layers a piece and too many.
 - A piece is a file in `piece/` with **any name** and a colour in the manifest. The colour tells two players' pieces apart and
   paints the player's box and its glow. A game saved before a colour was changed ("Continue your game") still showed the old
   colour in the pane (seen, not investigated), so check a *new* game.
 - **Every piece fills its frame** (README rule 10): the still drawing and all its layers share one `viewBox`, a square centred on the
-  drawing and touching it on its longer side (side = box / 0.99). After any change to a drawing: render it, measure its box, put the new
+  drawing and touching it on its longer side (side = box / 0.99, or the box itself for pixel art drawn on whole numbers, as in `pixel/`). After any change to a drawing: render it, measure its box, put the new
   `VB` in **both** `piece/make-pieces.py` and `piece/index.js` (the same numbers), regenerate all the layer files. Renderers: macOS's own
   (`qlmanage -t -s 920 file.svg -o dir`) draws the picture on a white page at its own size (the 184 px canvas shows as about 560 of
   920 px); measure the non-white box against that, not against the whole picture.
@@ -118,5 +131,48 @@ slower while the sparks, the shake and the confetti play: that is rule 9, and it
 
 ## 7. What to say when done
 
+Show the pieces on the piece card (section 2) and the rest live in the pane while you work, never only a picture.
+
+
 State what changed and what was **not** verified (the phone, an online game, the animation as a whole). Do not list files left out or
 "the next version to publish". The version reached is a number the owner reads from the app.
+
+## 8. Pixel art (Pixel Camp, `pixel/`)
+
+How a theme made of big pixels fits the system (what was learned making `pixel/`):
+
+- **One script draws it all** (`make-pixel.py`, Pillow): change the numbers, run it, never edit a picture. Two things come from pixelfx (MIT, Patch and
+  Hugo Duprez: keep `LICENSE-pixelfx.txt` in the theme) **baked** by `scripts/pixel-bake/bake.mjs` (run it first): its camp fire (45 pictures, 15 a second, of the 3 s
+  loop, into `scripts/pixel-bake/out/`, which is not kept; `make-pixel.py` turns them into `fire.gif`) and its three pieces (a gem in the `leaf` palette, a potion in `arcane`, a coin in `gold`: 24 pictures of one turn each, side by side in a PNG sheet, with the still as an SVG). The effects are loops that are a pure function of the time, so a picture is just "draw at t"; the library
+  stays in `scripts/`, not in the theme (it would be listed for the offline copy). pixelfx drawn live costs the CPU every frame: do not.
+- **The sky is 180 x 390 "big pixels"** (a phone at 375 x 812 shows each as about 2 px). `background.svg` is an SVG with no size of its own that holds
+  the PNG in a nested `<svg preserveAspectRatio="xMidYMin slice">`: `background-size: cover` stretches the outer one over the box, and the inner one covers
+  it **keeping its top**. That is how every copy of the sky (the page, the menus, the options) keeps the top without a rule per copy.
+- **Anchor by the edge, size by the width.** The sky's layers (stars, clouds) hang from the top, the scenery, the fireflies and the fire stand on the
+  bottom, all `width: 100%` with an `aspect-ratio` (`180 / 390`, `180 / 120`): a window of another shape then moves neither the pale top (which the dark
+  icons need) nor the fire. A single `cover` picture with the fire at its edge lost the fire when the window got shorter. Test by resizing the pane
+  (375 x 560, 700 x 760, 330 x 800), not only 375 x 812. Layers are transparent PNGs shown with `image-rendering: pixelated` (small textures).
+- **The fire is an animated GIF**, one small layer (103 x 93 big pixels), by the owner's choice of 2026-12-01: a deliberate exception to rule 6 (only
+  transform and opacity move). The first version made the 16 pictures 16 layers shown one at a time by `opacity` (`steps(1)`), which kept rule 6 but gave
+  only about 5 pictures a second (the effect's own 30 would have been 90 layers); a GIF of 45 pictures (15 a second) is 123 KB, one element, and the
+  glow, which a GIF cannot hold as half-transparent, is a dither (pixel art's own way; the pixels that stay take the colour they would have over the sky).
+  An animated WebP (the soft glow kept) was tried too: 411 KB for the same pictures, the owner liked both. **A picture that moves by itself cannot be paused
+  from CSS**, so the core handles it (`core/core.css`): put the class `fx-anim` on the layer (in `layers`) and `--fx-still: url("/themes/<id>/...")` (an absolute
+  path) on its rule, and the core shows that still while the effects are off (rule 4) and while a game is over or the sparks play (rule 9); the test fails a
+  theme that has `fx-anim` and no `--fx-still`. Still to do: measure it on the phone (CPU, graphics memory, dropouts). A drifting layer (clouds) is twice the
+  screen wide with `background-size: 50% 100%` and slides by half of itself in `steps(<pixels>)`.
+- **A piece with an effect hides its own drawing** (`pfx-on`) and its layers draw the whole piece: give it a still layer too, and only list the pieces
+  that move in `piece/index.js` (an empty effect would make a piece vanish). The first version of the gem had one layer per picture of its turn (13 a piece): over
+  the core's budget of two. The sheet of 24 pictures moves by `background-position` in steps for two seconds in twenty, a small exception to rule 6 (the layer is
+  small); a transform-only strip needs a clip and a texture 24 pieces wide.
+- **The top of the screen is pale.** The game's menu button and the "vs" are dark: a sky that is dark at the top hides them. A dark theme gives its top
+  a light haze (Code Rain's green glow, Pixel Camp's pale morning) and a dark ink for what sits on it.
+- **The signs of the tiles stay the game's drawings, recoloured** (a mask, as Code Rain does): the rulebook says a theme only recolours them. A
+  version with pixel signs, set tile by tile through `#t00 { --tile-img }`, got past the check (it reads class names, not ids) but read badly and tied
+  the theme to the board's layout: it was dropped. Another set of signs would be a decision for `core/` (a `signs` set in the board's manifest).
+- **Square corners**: the corner tiles read `--corner-r`; set `--corner-r: 0px` on `.tile` (the class names `tlc`, `trc` are not allowed in a theme's CSS).
+- **Pieces**: 16 x 16 sprites as SVG `<rect>`s with `shape-rendering="crispEdges"`, a shadow under, and the `viewBox` of rule 10.
+- **The dev server must be running** (`npm start`, or the pane's `preview_start`): when it is not, the browser shows the offline copy of an older
+  version and a new theme seems not to exist. Unregister the service worker and clear its caches if in doubt.
+- **Testing a piece's effect**: put a piece on the board by playing (Vs Bot, roll, tap a lit tile); setting a piece's `style.backgroundImage` by hand with
+  a path without the leading `/` is not seen by the table of effects (its keys are `/themes/<id>/piece/<file>`).

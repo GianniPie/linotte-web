@@ -12,6 +12,18 @@ then turns it into a numbered, dated version and bumps the number everywhere.
 
 ## [Unreleased]
 
+## [2.36.0] - 2026-12-01
+
+### Added
+
+- **The piece card, a page to present pieces** (`npm run piece-card`, `scripts/piece-card/`, not part of the app): a piece of any theme in a tile with the dashed square that is 80% of it, big and small, beside the plain classic pieces, with its drawing's size measured against theirs and a play button for its movement; any piece can be added to check it. It is now how every piece is presented (`public/themes/CREATING-A-THEME.md`).
+- **New theme: Pixel Camp, all in pixel art.** A pale morning sky at the top (the game's dark icons and the "vs" read on it) dithered down to a deep violet night, with
+  stars that twinkle, drifting pixel clouds, fireflies, ridges and pines, and a camp fire between the ROLL and DONE buttons: the fire of pixelfx (MIT, Patch and Hugo Duprez,
+  licence in the theme's folder), baked into an animated GIF of 45 pictures (15 a second; the glow is a dither), which stands still when the effects are off or the game is over. The board is a wooden frame with blue stone tiles and the game's signs in cream, the dice are cream
+  blocks with dark pips, and there are three pieces, all pixelfx pickups: a green gem, a purple potion and a gold coin, each standing still in its place and playing now and then (the gem's sparkles wink round it, the coin turns on itself, the potion sloshes and bubbles), in two layers (the still and a strip of 24 pictures). The sky keeps its top
+  and the scenery and the fire keep the bottom whatever the shape of the window. The pictures are drawn by `public/themes/pixel/make-pixel.py` and baked by
+  `scripts/pixel-bake/bake.mjs`. A theme must have three pieces (written in the README and the guide, and checked by `npm test`). Nothing outside the theme's folder names it (`themes.json` has one new line). The core now knows animated pictures (a GIF or WebP as a layer of a theme): a layer marked `fx-anim` with a `--fx-still` shows that still while the effects are off or a game is over, which a picture cannot be paused to do from CSS (`core/core.css`, and a check in `test/check-themes.js`). Not measured on the phone yet.
+
 ## [2.35.19] - 2026-11-30
 
 ### Fixed

@@ -22,9 +22,10 @@ const ROOT = new URL("../public/themes/", import.meta.url).pathname;
 
 // owned by the game: a theme styles them (always under one of its own looks), it never makes one
 const GAME_CLASSES = new Set(["tile", "grid", "div-table", "result", "table-flipped", "die", "selected", "black-shadow", "piece"]);
-// owned by the core (themes/core): the sky's host and the pieces' layers. Only what concerns every theme, default, animated, present
+// owned by the core (themes/core): the sky's host, the pieces' layers and fx-anim (a layer that is an animated picture: core.css shows its --fx-still
+// while the effects are off or a game is over). Only what concerns every theme, default, animated, present
 // or future, is in the core: whatever belongs to one theme's look, even if another theme has the same, is written again in each theme.
-const CORE_CLASSES = new Set(["bg-fx", "pfx"]);
+const CORE_CLASSES = new Set(["bg-fx", "pfx", "fx-anim"]);
 
 const files = (dir) => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name);
@@ -46,8 +47,11 @@ for (const theme of ALL_THEMES) {
   const referred = (file, name) => { if (!own(name) && !GAME_CLASSES.has(name) && !CORE_CLASSES.has(name)) problems.push(`${theme.id} (${relative(ROOT, file)}): uses the class "${name}", which is neither the theme's own ("${theme.prefix}-...") nor the game's or the core's`); };
   const madeIn = (file, text) => { for (const name of text.split(/\s+/).filter(Boolean)) made(file, name); };
 
+  let usesAnim = false, givesStill = false; // a layer marked fx-anim needs its still (--fx-still), or it would be empty while the effects are off
   for (const file of files(join(ROOT, theme.id))) {
     const source = readFileSync(file, "utf8");
+    if (file.endsWith(".js") && source.includes("fx-anim")) usesAnim = true;
+    if (file.endsWith(".css") && source.includes("--fx-still")) givesStill = true;
     if (file.endsWith(".css")) {
       const css = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/url\([^)]*\)|"[^"]*"|'[^']*'/g, "");
       for (const [, name] of css.matchAll(/@keyframes\s+([\w-]+)/g)) if (!name.startsWith(theme.prefix + "-")) problems.push(`${theme.id} (${relative(ROOT, file)}): makes the animation "${name}", which must start with "${theme.prefix}-"`);
@@ -58,8 +62,8 @@ for (const theme of ALL_THEMES) {
     } else if (file.endsWith(".js")) {
       const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
       const literals = (text) => [...text.matchAll(/"([^"]*)"|'([^']*)'|`([^`]*)`/g)].map((m) => m[1] ?? m[2] ?? m[3]);
-      // makes: layers: ["a b", ...] (a sky) or layers: [["cls", "file.svg"], ...] (a piece)
-      for (const [, list] of code.matchAll(/layers\s*:\s*(\[[^;]*?\])\s*[,}]/g)) for (const text of literals(list)) if (!text.endsWith(".svg")) madeIn(file, text);
+      // makes: layers: ["a b", ...] (a sky) or layers: [["cls", "file.svg"], ...] (a piece; its pictures may be svg, png, gif or webp)
+      for (const [, list] of code.matchAll(/layers\s*:\s*(\[[^;]*?\])\s*[,}]/g)) for (const text of literals(list)) if (!/\.(svg|png|gif|webp)$/.test(text)) madeIn(file, text);
       for (const [, name] of code.matchAll(/\.layer\([^,()]+,[^,()]+,\s*["']([^"']+)["']/g)) madeIn(file, name);
       for (const [, expr] of code.matchAll(/className\s*=\s*([^;]+);/g)) for (const text of literals(expr)) madeIn(file, text);
       for (const [, name] of code.matchAll(/setAttribute\(\s*["']class["']\s*,\s*["']([^"']+)["']/g)) madeIn(file, name);
@@ -69,6 +73,7 @@ for (const theme of ALL_THEMES) {
       for (const [, sel] of code.matchAll(/querySelector(?:All)?\(\s*["'`]([^"'`]+)["'`]/g)) for (const [, name] of sel.matchAll(/\.([A-Za-z_][\w-]*)/g)) referred(file, name);
     }
   }
+  if (usesAnim && !givesStill) problems.push(`${theme.id}: a layer is marked fx-anim but no CSS of the theme gives its still (--fx-still)`);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------

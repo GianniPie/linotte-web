@@ -3,3 +3,6 @@ server/data/
 
 scripts/phone-bench/.venv/
 scripts/phone-bench/out/
+
+# the pixel theme's intermediate pictures (scripts/pixel-bake/bake.mjs)
+scripts/pixel-bake/out/

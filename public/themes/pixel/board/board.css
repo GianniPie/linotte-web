@@ -1,0 +1,31 @@
+/* Pixel Camp board: a wooden frame with a light top-left edge and a dark bottom-right one, tiles of dark blue stone with the same bevel,
+   hard shadows and square corners. Nothing is blurred or rounded. The signs are the game's own drawings, recoloured cream (as Code Rain
+   recolours them): drawings of pixel art for them were tried and read badly. */
+body.board-pixel .div-table {
+  background-color: #6b4423;
+  border-color: #6b4423;
+  border-radius: 0;
+  box-shadow: inset .125em .125em 0 #a8703a, inset -.125em -.125em 0 #3a2314, 0 0 0 .0625em #3a2314, .1875em .3125em 0 rgba(0, 0, 0, .4);
+}
+
+body.board-pixel .grid {
+  background-color: #0b0e26;
+  border-radius: 0;
+}
+
+body.board-pixel .tile {
+  --corner-r: 0px; /* the corner tiles do not curve with the frame: it is square */
+  border-radius: 0;
+  border-color: #0b0e26;
+  background-color: #20264a;
+  background-image: none;
+  box-shadow: inset .125em .125em 0 #4a56a0, inset .25em .25em 0 #33407c, inset -.125em -.125em 0 #141733;
+}
+
+/* the signs, in cream (the drawing is only the shape: the colour is this one) */
+body.board-pixel .tile::before {
+  background-image: none;
+  background-color: #ffe9a8;
+  -webkit-mask: var(--tile-img) center / contain no-repeat;
+  mask: var(--tile-img) center / contain no-repeat;
+}

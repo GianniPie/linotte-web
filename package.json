@@ -1,6 +1,6 @@
 {
   "name": "linotte-web",
-  "version": "2.35.19",
+  "version": "2.36.0",
   "type": "module",
   "description": "Linotte web",
   "main": "index.js",
@@ -9,6 +9,7 @@
     "start": "node server/server.js",
     "release": "node scripts/release.mjs",
     "themes:files": "node scripts/theme-files.mjs",
+    "piece-card": "node scripts/piece-card/serve.mjs",
     "android:sync": "cap sync android",
     "android:open": "cap open android"
   },

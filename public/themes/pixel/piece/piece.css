@@ -1,0 +1,12 @@
+/* What the pieces' layers wait as until index.js plays them: the sheet (24 pictures side by side, shown one at a time) is hidden until its turn, and drawn
+   without smoothing. */
+.px-sheet {
+  opacity: 0;
+  background-size: 2400% 100%;
+  image-rendering: pixelated;
+}
+
+/* the gem's sheet has room round it for its sparkles (5 pixels of its 18 each side, bake.mjs): its layer is as much bigger than the piece's frame */
+.px-sheet-gem {
+  inset: calc(10% - 80% * 5 / 18);
+}

@@ -45,6 +45,21 @@ scripts/phone-bench/matrix.sh      # Code Rain, Ice and Storm on the home, the m
 A new theme should be in that company; what is above it should be explained. The phone is noisy (start-up time varied by more than
 the differences measured): repeat a doubtful run, interleave the themes, and compare with a theme measured the same day.
 
+## Pixel Camp (2026-12-01, the same phone, interleaved with the others on the same day)
+
+| | home | menu | game (eight pieces) |
+|---|---|---|---|
+| CPU % Pixel Camp | 56 | 52 | 75 to 89 (nine runs, the gem, the potion, the coin, a sky only, no sky, a classic piece), 82 in a 120 s game |
+| CPU % the others the same day | 52 / 48 / 42 (Code Rain / Ice / Storm) | 54 / 60 / 49 | 87 / 84 / 95; the classic look 93 |
+| GL memory MB Pixel Camp | 712 | 740 | 729 to 792 (a 120 s game 790: no growth) |
+| GL memory MB the others | 699 / 681 / 730 | 749 / 684 / 782 | 800 / 727 / 793; the classic look 672 |
+| strong dropout events | 0 | 0 | 0 to 2 a run (0 in four of nine), the others 1 |
+
+The first game run of the day gave 125 % and 941 MB and was not repeated in eight more: a start-up artefact (see "The phone is noisy").
+Runs whose `setup` line shows `pieces: 0` or very few frames (about 30) did not start the game: throw them away (`FX=false` games did
+not, here). Nothing of the theme alone is heavy: the sky only, the board and dice and pieces without the sky and the classic piece
+all fall in the same range. Measured with the fire as an animated GIF and the pieces as two layers each.
+
 ## Files
 
 `bench.sh` one measurement; `matrix.sh` several; `setup.js` puts the page in the state to measure (cookies with the ids, then the screen;
