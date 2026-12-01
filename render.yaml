@@ -39,10 +39,10 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      # The published web client. The native apps' origins are always allowed
+      # The published web client (the official address and the Vercel test copy). The native apps' origins are always allowed
       # (see isOriginAllowed in server/config.js).
       - key: ALLOWED_ORIGINS
-        value: https://linotte-web.vercel.app
+        value: https://playlinotte.com,https://www.playlinotte.com,https://linotte-web.vercel.app
       # Secrets, set by hand in the dashboard (Environment), never in this file:
       # SUPABASE_SECRET_KEY records online games for the Stats screen
       # (server/results.js); REVENUECAT_SECRET_KEY decides who is Pro.

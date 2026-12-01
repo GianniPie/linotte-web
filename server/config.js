@@ -84,13 +84,13 @@ export { ROOMS_NEED_PRO } from "../public/shared/accounts.js";
 export const EXTRA_ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "")
   .split(",").map((s) => s.trim()).filter(Boolean);
 
-// The published web site, always allowed so the hosted server works without
-// any setting in its dashboard (ALLOWED_ORIGINS adds others).
-const PUBLISHED_SITE = "https://linotte-web.vercel.app";
+// The published web sites, always allowed so the hosted server works without any setting in its dashboard
+// (ALLOWED_ORIGINS adds others): the official address, and the Vercel one that stays as the test copy.
+const PUBLISHED_SITES = ["https://playlinotte.com", "https://www.playlinotte.com", "https://linotte-web.vercel.app"];
 
 export function isOriginAllowed(origin) {
   if (!origin) return true; // same-origin / non-browser clients
-  if (origin === PUBLISHED_SITE) return true;
+  if (PUBLISHED_SITES.includes(origin)) return true;
   if (origin === "capacitor://localhost" || origin === "ionic://localhost") return true;
   if (/^https?:\/\/localhost(:\d+)?$/.test(origin)) return true;
   if (/^https?:\/\/127\.0\.0\.1(:\d+)?$/.test(origin)) return true;

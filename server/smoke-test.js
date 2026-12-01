@@ -11,7 +11,7 @@ import { recordResults, experience, accountStats, resultRows } from "./results.j
 import { levelOf, levelStart } from "../public/shared/level.js";
 import { pieces } from "../public/shared/assets.js";
 import { generateKeyPair, exportJWK, createLocalJWKSet, SignJWT } from "jose";
-import { QUEUE_BOT_DELAY_MS, BOT_MODE } from "./config.js";
+import { QUEUE_BOT_DELAY_MS, BOT_MODE, isOriginAllowed } from "./config.js";
 import {
   chooseCallToMake, chooseDiceToLock, shouldStopRolling, explainPlacement,
 } from "../public/shared/botAI.js";
@@ -2166,6 +2166,17 @@ const lobby = new Lobby(io, store);
   assert.ok((await ledgerReport("u-rep", opts({ ok: false, status: 404 }))).error.includes("xp_ledger.sql"), "the function missing is said, not thrown");
   assert.deepEqual(await ledgerReport("u-rep", { key: "" }), { error: "no secret key" });
   console.log("ok: the ledger");
+}
+
+// --- which sites may talk to the server ---
+{
+  for (const site of ["https://playlinotte.com", "https://www.playlinotte.com", "https://linotte-web.vercel.app"]) {
+    assert.equal(isOriginAllowed(site), true, `${site} may use the server`);
+  }
+  for (const other of ["https://playlinotte.com.evil.example", "http://playlinotte.com", "https://other.vercel.app"]) {
+    assert.equal(isOriginAllowed(other), false, `${other} may not`);
+  }
+  console.log("ok: allowed sites");
 }
 
 console.log("all smoke tests passed");

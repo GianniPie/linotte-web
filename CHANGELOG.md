@@ -12,6 +12,12 @@ then turns it into a numbered, dated version and bumps the number everywhere.
 
 ## [Unreleased]
 
+## [2.36.1] - 2026-12-01
+
+### Changed
+
+- **The official address is `playlinotte.com`.** `SITE_URL` (`public/config.js`), what the invite and friend links of the app start with, is now `https://playlinotte.com`, and the game server (`server/config.js`, `render.yaml`) accepts it, `www.playlinotte.com` and the Vercel address `linotte-web.vercel.app`, which stays as the test copy (a test checks the list). The name of the app, the Vercel project, the Render service and the repository stay as they are.
+
 ## [2.36.0] - 2026-12-01
 
 ### Added
