@@ -21,7 +21,7 @@ services:
     runtime: node
     plan: free
     region: virginia
-    branch: server-node # the branch the existing service deploys from
+    branch: main # the branch the service deploys from (Settings > Branch on the hand-made service)
     buildCommand: npm install --omit=dev
     startCommand: node server/server.js
     healthCheckPath: /healthz

@@ -23,7 +23,7 @@ export const ONLINE_AVAILABLE = SERVED_BY_NODE || PUBLIC_SERVER_URL !== "";
 
 // Shown in the help page's credits, for rights holders of a piece design and
 // for commercial enquiries. Empty: the text just says "contact the developer".
-export const CONTACT_EMAIL = "";
+export const CONTACT_EMAIL = "support@playlinotte.com";
 
 // Public pages the consent screen links to.
 export const TERMS_URL = "legal/terms.html";

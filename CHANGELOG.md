@@ -12,6 +12,14 @@ then turns it into a numbered, dated version and bumps the number everywhere.
 
 ## [Unreleased]
 
+## [2.36.2] - 2026-12-01
+
+### Changed
+
+- **The contact address is `support@playlinotte.com`** (the Support page, and the credits in How to play, which now show it). The mail is forwarded by Cloudflare Email Routing to the developer's own inbox, so the private Gmail address is no longer public. Reports sent from the app still reach the old address.
+- **The project's package is named `playlinotte`** and the GitHub repository is `GianniPie/playlinotte` (`package.json`, `package-lock.json`, a comment in `index.html`). Only a name inside the repository: nothing the players see changes. The app stays Linotte.
+- **The game server deploys from `main`.** `render.yaml` named the branch `server-node`, which is no longer used; it says `main` now (on the hand-made Render service the branch is set in its Settings, to be switched there too).
+
 ## [2.36.1] - 2026-12-01
 
 ### Changed

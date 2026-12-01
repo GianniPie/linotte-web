@@ -1,6 +1,6 @@
 {
-  "name": "linotte-web",
-  "version": "2.36.1",
+  "name": "playlinotte",
+  "version": "2.36.2",
   "type": "module",
   "description": "Linotte web",
   "main": "index.js",
@@ -15,15 +15,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/GianniPie/linotte-web.git"
+    "url": "git+https://github.com/GianniPie/playlinotte.git"
   },
   "keywords": [],
   "author": "GianniPie",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/GianniPie/linotte-web/issues"
+    "url": "https://github.com/GianniPie/playlinotte/issues"
   },
-  "homepage": "https://github.com/GianniPie/linotte-web#readme",
+  "homepage": "https://github.com/GianniPie/playlinotte#readme",
   "engines": {
     "node": ">=20"
   },
