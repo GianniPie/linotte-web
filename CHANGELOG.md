@@ -12,6 +12,13 @@ then turns it into a numbered, dated version and bumps the number everywhere.
 
 ## [Unreleased]
 
+## [2.36.4] - 2026-12-03
+
+### Changed
+
+- **Pixel Camp in a wide window keeps the camp's proportions.** In a window wider than tall (a phone on its side, a desktop) the scenery's width follows the height, not the width, so the camp no longer swells to fill the window and bury the pale top the dark icons need; the picture layers keep the proportions they have in a tall window, as a centred stage, and the sides are sky (`themes/pixel/background/background.css`). The fire, its light, the fireflies and the embers follow the same stage.
+- **The standard phone test reads its list of themes correctly** (`scripts/phone-bench/lab-all.sh`: `adb` swallowed the standard input after the first theme). Not part of the app.
+
 ## [2.36.3] - 2026-12-01
 
 ### Added

@@ -1,6 +1,6 @@
 {
   "name": "playlinotte",
-  "version": "2.36.3",
+  "version": "2.36.4",
   "type": "module",
   "description": "Linotte web",
   "main": "index.js",

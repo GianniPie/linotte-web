@@ -160,3 +160,20 @@ body.ink-pixel .result {
   background-image: url("fire.webp");
   --fx-still: url("/themes/pixel/background/fire-still.png");
 }
+
+/* A wide window (a phone on its side, a desktop): the scenery's width follows the HEIGHT, not the width, or the camp would swell to fill the window and bury the
+   pale top the dark icons need. The picture layers keep the proportions they have in a tall window, as a stage of --sw centred on the screen; what is left on
+   the sides is the sky (background.svg's wide picture). The fire, its light, the fireflies and the embers (index.js) follow the same stage. */
+@media (min-aspect-ratio: 1 / 1) {
+    .px-img { --sw: min(100vw, 120vh); }
+    .px-bottom { left: calc((100% - var(--sw)) / 2); width: var(--sw); }
+    .px-scenery, .px-glow {
+        left: calc((100% - var(--sw)) / 2 - var(--sw) * .0721);
+        width: calc(var(--sw) * 1.08);
+        bottom: calc(var(--sw) * -.2454);
+    }
+    .px-fire {
+        left: calc((100% - var(--sw)) / 2 + var(--sw) * .216667);
+        width: calc(var(--sw) * .572222);
+    }
+}
