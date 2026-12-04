@@ -32,7 +32,7 @@ the device's token from the server and from Firebase.
 ## Setup, once
 
 1. **Firebase project.** <https://console.firebase.google.com> → *Add project* (Analytics is not needed).
-2. **Android app.** In the project: *Add app → Android*, package name `com.linotte.game` (the one in `capacitor.config.json`).
+2. **Android app.** In the project: *Add app → Android*, package name `com.playlinotte.app` (the one in `capacitor.config.json`).
    A SHA-1 is not needed for push. Download **`google-services.json`** and put it at `android/app/google-services.json`
    (`android/app/build.gradle` already applies the Google services plugin when the file is there; it holds no secret, only
    the project's public identifiers, so it may be committed).

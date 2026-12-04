@@ -12,6 +12,13 @@ then turns it into a numbered, dated version and bumps the number everywhere.
 
 ## [Unreleased]
 
+## [2.36.5] - 2026-12-04
+
+### Changed
+
+- **The Android app id is `com.playlinotte.app`** (it was the placeholder `com.linotte.game`), matching the domain. Changed in `capacitor.config.json`, the Android project (`applicationId`, package, `MainActivity`, `strings.xml`), `public/.well-known/assetlinks.json` and `docs/PUSH.md`; `npm run android:sync` was run. Do it before the first upload to Google Play: afterwards the id can't change. The Firebase Android app (push) must be created with this package name. The app also opens invite and friend links of `https://playlinotte.com` (`/j/`, `/f/`), besides the Vercel address.
+- **The game server asks for Node 24 and installs from the lockfile.** `package.json` said only `>=20`, so Render picked Node 26 and one deploy never opened its port; it now says `24.x`, and `render.yaml` installs with `npm ci --omit=dev` (the lockfile's exact versions) instead of resolving them again. On the hand-made Render service the build command is set in Settings.
+
 ## [2.36.4] - 2026-12-03
 
 ### Changed

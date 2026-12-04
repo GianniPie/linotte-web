@@ -32,12 +32,15 @@
                 <data android:scheme="linotte" android:host="auth" />
             </intent-filter>
 
-            <!-- Invite and friend links (https://linotte-web.vercel.app/j/ABCD and /f/ABCDEF) open the app, not the browser.
-                 Android checks the site's /.well-known/assetlinks.json against this app's signing key (public/.well-known). -->
+            <!-- Invite and friend links (https://playlinotte.com/j/ABCD and /f/ABCDEF) open the app, not the browser.
+                 Android checks each site's /.well-known/assetlinks.json against this app's signing key (public/.well-known).
+                 linotte-web.vercel.app stays (the test copy of the site, and links already shared). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="playlinotte.com" android:pathPrefix="/j/" />
+                <data android:scheme="https" android:host="playlinotte.com" android:pathPrefix="/f/" />
                 <data android:scheme="https" android:host="linotte-web.vercel.app" android:pathPrefix="/j/" />
                 <data android:scheme="https" android:host="linotte-web.vercel.app" android:pathPrefix="/f/" />
             </intent-filter>

@@ -1,6 +1,6 @@
 {
   "name": "playlinotte",
-  "version": "2.36.4",
+  "version": "2.36.5",
   "type": "module",
   "description": "Linotte web",
   "main": "index.js",
@@ -25,7 +25,7 @@
   },
   "homepage": "https://github.com/GianniPie/playlinotte#readme",
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   },
   "dependencies": {
     "@capacitor/push-notifications": "^7.0.7",

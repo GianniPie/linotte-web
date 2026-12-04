@@ -22,7 +22,7 @@ services:
     plan: free
     region: virginia
     branch: main # the branch the service deploys from (Settings > Branch on the hand-made service)
-    buildCommand: npm install --omit=dev
+    buildCommand: npm ci --omit=dev
     startCommand: node server/server.js
     healthCheckPath: /healthz
     autoDeploy: true

@@ -1,4 +1,4 @@
-package com.linotte.game;
+package com.playlinotte.app;
 
 import com.getcapacitor.BridgeActivity;
 
